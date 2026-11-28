@@ -45,7 +45,9 @@ PLAN = {
     "round_names": ("Pre-seed", "Seed", "Series A"),
     "preseed_usd": 1_000_000 / 1.30,              # S$1.0M ask
     "preseed_pre_usd": 3_000_000 / 1.30,          # S$3.0M pre-money ask
-    "target_dilution": {"Seed": 0.20, "Series A": 0.20},   # share sold to new investors (market median about 20%)
+    "preseed_tranches": ((1, 0.6), (7, 0.4)),      # S$600k at close, S$400k on month-7 milestones
+    "seed_pre_usd": 14_000_000,                    # seed priced on team and market: a set pre-money (sells ~20% of US$3.5M)
+    "a_arr_multiple": 30,                          # Series A pre-money = trailing ARR x 30 (sells ~20% in the plan)
     "pool_post": {"Seed": 0.10, "Series A": 0.12},         # option pool as % of post-money, created in the pre-money
     "founder_shares": 10_000_000,
     "buffer_months": 9,
@@ -231,7 +233,7 @@ def plan_case(inp, P):
 
     # size rounds one at a time: each covers its window with >= buffer months of opex right after it
     rm = P["round_months"]
-    rounds_sgd = {rm[0]: P["preseed_usd"] * fx}
+    rounds_sgd = {m: P["preseed_usd"] * k * fx for m, k in P["preseed_tranches"]}
     for i in range(1, len(rm)):
         start = rm[i]
         end = rm[i + 1] - 1 if i + 1 < len(rm) else 60
@@ -245,19 +247,20 @@ def plan_case(inp, P):
         need_window = worst - before + 3 * months[end - 1]["opex"]
         amount_usd = max(need_buffer, need_window, 0) / fx
         amount_usd = math.ceil(amount_usd / P["round_step"]) * P["round_step"]
-        rounds_sgd[start] = amount_usd * fx
+        rounds_sgd[start] = rounds_sgd.get(start, 0) + amount_usd * fx
     months = run(rounds_sgd)
     years = _years(months, fx)
 
     # valuations and ownership: pre-seed at the ask; later rounds priced by the share sold, pool in the pre-money
     spec = []
     for i, (name, m) in enumerate(zip(P["round_names"], rm)):
-        amount = rounds_sgd[m] / fx
         if i == 0:
-            spec.append({"name": name, "amount": amount, "pre": P["preseed_pre_usd"]})
+            spec.append({"name": name, "amount": P["preseed_usd"], "pre": P["preseed_pre_usd"]})
+        elif name == "Seed":
+            spec.append({"name": name, "amount": rounds_sgd[m] / fx, "pre": P["seed_pre_usd"], "pool_post": P["pool_post"][name]})
         else:
-            spec.append({"name": name, "amount": amount, "dilution": P["target_dilution"][name],
-                         "pool_post": P["pool_post"].get(name)})
+            spec.append({"name": name, "amount": rounds_sgd[m] / fx, "pre": months[m - 1]["arr"] / fx * P["a_arr_multiple"],
+                         "pool_post": P["pool_post"][name]})
     snaps = cap_table(spec, P["founder_shares"])
     rounds = []
     for i, (sp, sn, m) in enumerate(zip(spec, snaps, rm)):
@@ -266,13 +269,21 @@ def plan_case(inp, P):
                        "pre_usd": sn["pre"], "post_usd": sn["post"], "effective_pre_usd": sn["effective_pre"],
                        "price_per_share_usd": sn["price"], "investors_pct": sn["pct"][sp["name"]],
                        "cap": sn["pct"], "founder_after": sn["pct"]["Founder"],
-                       "method": ("Pre-revenue: priced at the ask (S$3.0M pre-money)" if i == 0 else
-                                  f"Priced so new investors buy {sp['dilution']:.0%}; option pool topped up to "
-                                  f"{sp['pool_post']:.0%} of post-money inside the pre-money"),
+                       "method": ("Pre-revenue: priced at the ask (S$3.0M pre-money), two tranches" if i == 0 else
+                                  "Set pre-money (team and market); option pool inside the pre-money" if sp["name"] == "Seed" else
+                                  f"Trailing ARR x {P['a_arr_multiple']}; option pool inside the pre-money"),
                        "modelled": True})
     return {"months": months, "years": years, "rounds": rounds,
             "min_cash_usd": min(x["cash"] for x in months) / fx,
-            "breakeven_month": next((x["m"] for x in months if x["m"] > 24 and x["burn"] <= 0), None)}
+            "breakeven_month": lasting_breakeven(months)}
+
+
+def lasting_breakeven(months):
+    """First month after year 2 from which the company stays cash-generative to month 60."""
+    for i, x in enumerate(months):
+        if x["m"] > 24 and all(y["burn"] <= 0 for y in months[i:]):
+            return x["m"]
+    return None
 
 
 def ipo_track(plan):

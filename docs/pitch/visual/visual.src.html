@@ -56,6 +56,8 @@ main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .kpi .v { font-family: var(--display); font-size: 24px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .kpi .d { font-size: 12px; color: var(--mu); font-variant-numeric: tabular-nums; }
 .d.up { color: var(--good); } .d.dn { color: var(--bad); }
+.alert.warn { border-color: var(--warn); background: rgba(245, 181, 68, 0.08); } .alert.info { border-color: var(--line); background: var(--panel); color: var(--body); }
+#alert { display: flex; flex-direction: column; gap: 8px; }
 .alert { border: 1px solid var(--bad); background: rgba(251, 113, 133, 0.08); color: var(--fg); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
 nav.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
 .tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; color: var(--mu); font-weight: 500; }
@@ -152,6 +154,8 @@ const CTL = [
     ["seatPrice", "Realised price per seat per month", 4, 12, 0.5, (v) => "US$" + v.toFixed(2)],
     ["logoChurn", "Accounts lost per month", 0, 0.05, 0.0025, (v) => pct(v, 2)],
     ["expansion", "Seat growth inside accounts per month", 0, 0.03, 0.0025, (v) => pct(v, 2)],
+    ["firstRevenueMonth", "First paying business customer in month", 1, 12, 1, (v) => "Month " + v],
+    ["salesScale", "Marketing spend rises with growth", "tog"],
   ]],
   ["New engines", false, [
     ["sectorOn", "Sector packs", "tog"],
@@ -179,20 +183,21 @@ const CTL = [
   ["Rounds and ownership", true, [
     ["preseedAmount", "Pre-seed amount", 300e3, 2e6, 10e3, (v) => usd(v)],
     ["preseedPre", "Pre-seed pre-money", 1e6, 8e6, 50e3, (v) => usd(v)],
+    ["tranche2Missed", "Second pre-seed tranche (month 7) not paid", "tog"],
     ["preseedSafe", "Pre-seed as a post-money SAFE (converts at seed)", "tog"],
+    ["safeCap", "SAFE post-money cap", 1e6, 12e6, 100e3, (v) => usd(v)],
     ["seedMonth", "Seed closes in month", 9, 24, 1, (v) => "Month " + v],
-    ["seedDilution", "Share sold at seed", 0.1, 0.35, 0.005, (v) => pct(v, 1)],
+    ["seedPre", "Seed pre-money (set by team and market)", 4e6, 30e6, 250e3, (v) => usd(v)],
     ["seedPool", "Option pool after seed (of post-money)", 0, 0.2, 0.01, (v) => pct(v, 0)],
     ["aMonth", "Series A closes in month", 24, 42, 1, (v) => "Month " + v],
-    ["laterPricing", "How Series A and B are priced", "sel", [["share", "By share sold (market practice)"], ["arr", "By trailing ARR x multiple"]]],
-    ["aDilution", "Share sold at Series A (share mode)", 0.1, 0.35, 0.005, (v) => pct(v, 1)],
-    ["aArrMult", "Series A: trailing ARR multiple (ARR mode)", 5, 60, 1, (v) => v + "x"],
+    ["laterPricing", "How Series A and B are priced", "sel", [["arr", "On trailing ARR x multiple"], ["share", "By a fixed share sold"]]],
+    ["aArrMult", "Series A: trailing ARR multiple", 5, 60, 1, (v) => v + "x"],
+    ["aDilution", "Series A: share sold (fixed-share mode)", 0.1, 0.35, 0.005, (v) => pct(v, 1)],
     ["aPool", "Option pool after Series A", 0, 0.2, 0.01, (v) => pct(v, 0)],
     ["seriesB", "Add a Series B", "tog"],
     ["bMonth", "Series B closes in month", 40, 56, 1, (v) => "Month " + v],
-    ["bDilution", "Share sold at Series B (share mode)", 0.05, 0.3, 0.005, (v) => pct(v, 1)],
-    ["bArrMult", "Series B: trailing ARR multiple (ARR mode)", 3, 40, 1, (v) => v + "x"],
-    ["buffer", "Cash buffer after each round", 3, 18, 1, (v) => v + " months"],
+    ["bArrMult", "Series B: trailing ARR multiple", 3, 40, 1, (v) => v + "x"],
+    ["bDilution", "Series B: share sold (fixed-share mode)", 0.05, 0.3, 0.005, (v) => pct(v, 1)],
   ]],
   ["Exit and IPO", false, [
     ["acqLo", "Sale price, low (x ARR)", 1, 15, 0.5, (v) => v.toFixed(1) + "x"],
@@ -209,13 +214,16 @@ function renderRail() {
   rail.innerHTML = CTL.map(([title, open, items]) => `<details class="grp"${open ? " open" : ""}><summary>${title}</summary>${items.map(ctlHtml).join("")}</details>`).join("") +
     `<details class="grp" open><summary>Solve for a target</summary>
       <div class="solve"><input id="tgtArr" type="number" step="0.5" value="20.4" aria-label="Target year-5 ARR in US$ millions"><button class="btn" id="solveArr">Hit year-5 ARR (US$M)</button></div>
+      <div class="note" id="solveMsg" style="color:var(--warn)"></div>
       <div class="note">Finds the growth in new business accounts that reaches the target. Everything else, rounds included, follows.</div>
       <div class="solve"><button class="btn" id="reset">Reset to the plan</button></div></details>`;
   rail.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("input", onCtl));
   document.getElementById("solveArr").addEventListener("click", () => {
     const t = parseFloat(document.getElementById("tgtArr").value) * 1e6;
     if (!(t > 0)) return;
-    P.coreMult = Math.round(E.solveGrowth(INPUTS, P, t) * 100) / 100; SCEN = "custom"; syncRail(); update();
+    const sv = E.solveGrowth(INPUTS, P, t);
+    P.coreMult = Math.round(sv.value * 100) / 100; SCEN = "custom"; syncRail(); update();
+    document.getElementById("solveMsg").textContent = sv.reached ? "" : `Out of reach with the other inputs as set: the closest is ${usd(sv.arr)} at ${P.coreMult}x.`;
   });
   document.getElementById("reset").addEventListener("click", () => { P = { ...DEF }; SCEN = "plan"; syncRail(); update(); });
 }
@@ -226,10 +234,12 @@ function ctlHtml([k, label, a, b, c, f]) {
 }
 const FMT = {}; CTL.forEach(([, , items]) => items.forEach((it) => { if (typeof it[5] === "function") FMT[it[0]] = it[5]; }));
 function syncRail() {
+  P = E.clampRounds(P);
   document.querySelectorAll("[data-k]").forEach((el) => {
     const k = el.dataset.k;
-    if (el.type === "checkbox") el.checked = !!P[k]; else el.value = P[k];
-    const o = document.getElementById("o_" + k); if (o) o.textContent = FMT[k](P[k]);
+    const v = k === "safeCap" && P.safeCap == null ? P.preseedPre + P.preseedAmount : P[k];
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v;
+    const o = document.getElementById("o_" + k); if (o) o.textContent = FMT[k](v);
   });
   document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c.dataset.s === SCEN));
 }
@@ -242,21 +252,23 @@ function onCtl(e) {
 // ---------------------------------------------------------------- scenarios ("what if" questions)
 const SCENARIOS = [
   ["plan", "The plan", {}, "The plan as presented."],
-  ["base", "Base case only", { coreMult: 1, sectorOn: false, romOn: false, orgOn: false, apiOn: false, hiring: "base", marketingMult: 1 }, "Business seats and Personal only, the original 32-person plan."],
-  ["half", "Growth at half", { coreMult: 0.75 }, "New business accounts at half the plan's pace."],
-  ["halfArr", "Half growth, Series A priced on ARR", { coreMult: 0.75, laterPricing: "arr" }, "What half growth does to the Series A price and your stake."],
+  ["base", "Base case only", { coreMult: 1, sectorOn: false, romOn: false, orgOn: false, apiOn: false, hiring: "base", marketingMult: 1, salesScale: false }, "Business seats and Personal only, the original 32-person plan."],
+  ["half", "Growth at half", { coreMult: 0.75 }, "New business accounts at half the plan's pace: lower ARR, so a lower Series A price and more dilution."],
+  ["seedLate", "Seed three months late", { seedMonth: 18 }, "The seed closes in month 18 instead of month 15."],
+  ["tranche", "Second tranche missed", { tranche2Missed: true }, "The month-7 pre-seed tranche (S$400k) is not paid."],
   ["romLate", "Phone deals a year late", { romStartYear: 4 }, "Phone software pilot moves from year 3 to year 4."],
   ["noRom", "No phone deals", { romOn: false }, "No phone maker or carrier signs."],
   ["noOrg", "No organisation-wide contracts", { orgOn: false }, "No organisation or carrier buys the organisation-wide firewall."],
   ["list", "Price at list (US$9)", { seatPrice: 9 }, "No discounts: every business seat at the US$9 list price."],
-  ["seed25", "Seed investors want 25%", { seedDilution: 0.25 }, "A tougher seed term sheet."],
+  ["lateRev", "First customer pays in month 7", { firstRevenueMonth: 7 }, "No paying business customer for the first six months."],
+  ["seed25", "Seed investors want 25%", { seedPre: 10.5e6 }, "A tougher seed term sheet: US$10.5M pre-money, so the seed sells 25%."],
   ["slow", "Hiring six months later", { hiringDelay: 6 }, "Every engine hire starts six months later."],
-  ["safe", "Pre-seed as a SAFE", { preseedSafe: true }, "Pre-seed money as a post-money SAFE that converts at the seed."],
-  ["down", "Market multiples fall 40%", { acqLo: 3.6, acqHi: 6, ipoLo: 3.6, ipoHi: 6, laterPricing: "arr", aArrMult: 18 }, "A downturn: sale, IPO and Series A multiples all 40% lower."],
-  ["seriesB", "Add a Series B", { seriesB: true }, "Raise a Series B in month 48 as well."],
+  ["safe", "Pre-seed as a SAFE", { preseedSafe: true, safeCap: 2.5e6 }, "Pre-seed as a post-money SAFE with a US$2.5M cap, converting at the seed."],
+  ["down", "Market multiples fall 40%", { acqLo: 3.6, acqHi: 6, ipoLo: 3.6, ipoHi: 6, aArrMult: 18, bArrMult: 12 }, "A downturn: sale, IPO and Series A multiples all 40% lower."],
+  ["seriesB", "Add a Series B", { seriesB: true }, "Raise a Series B in month 48 as well, priced on trailing ARR x 20."],
 ];
 function renderScen() {
-  document.getElementById("scen").innerHTML = SCENARIOS.slice(0, 7).map(([id, t]) => `<button class="chip" data-s="${id}">${t}</button>`).join("") + `<button class="chip" data-s="custom" disabled>Custom</button>`;
+  document.getElementById("scen").innerHTML = SCENARIOS.slice(0, 6).map(([id, t]) => `<button class="chip" data-s="${id}">${t}</button>`).join("") + `<button class="chip" data-s="custom" disabled>Custom</button>`;
   document.querySelectorAll(".chip[data-s]").forEach((c) => c.addEventListener("click", () => applyScen(c.dataset.s)));
 }
 function applyScen(id) {
@@ -319,12 +331,16 @@ function renderKpis() {
     ["Raised in total", usd(r.totalRaised), delta(r.totalRaised, b.totalRaised, usd, "down")],
     ["Founder after " + last.name, pct(last.founder), delta(last.founder, blast.founder, (v) => (v * 100).toFixed(1) + " pts", "up")],
     ["Break-even", r.breakeven ? "Month " + r.breakeven : "Not by month 60", r.breakeven && b.breakeven ? delta(r.breakeven, b.breakeven, (v) => v + " months", "down") : ""],
-    ["Lowest cash", usd(r.minCash), `<div class="d">month ${r.minCashMonth}</div>`],
-    ["IPO value, year 6", usd(r.ipo.mcapLo, 0) + "–" + usd(r.ipo.mcapHi, 0).replace("US$", ""), delta(r.ipo.mcapLo, b.ipo.mcapLo, usd, "up")],
+    ["Lowest cash", usd(r.minCash), `<div class="d ${r.minCashMonths < 3 ? "dn" : ""}">month ${r.minCashMonth}, ${r.minCashMonths.toFixed(1)} months of costs</div>`],
+    ["IPO value, year 6", usd(r.ipo.postLo, 0) + "–" + usd(r.ipo.postHi, 0).replace("US$", ""), delta(r.ipo.postLo, b.ipo.postLo, usd, "up")],
   ];
   document.getElementById("kpis").innerHTML = k.map(([l, v, d]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${d}</div>`).join("");
   const a = document.getElementById("alert");
-  a.innerHTML = r.minCash < 0 ? `<div class="alert">Cash runs out in month ${r.minCashMonth} (${usd(r.minCash)}). Raise more at pre-seed, close the seed earlier, or slow hiring.</div>` : "";
+  const msgs = [];
+  if (r.minCash < 0) msgs.push(`<div class="alert">Cash runs out in month ${r.minCashMonth} (${usd(r.minCash)}). Raise more at pre-seed, close the seed earlier, or slow hiring.</div>`);
+  if (r.downRounds.length) msgs.push(`<div class="alert warn">Down round: ${r.downRounds.join(", ")} is priced below the previous round's share price. Earlier investors' anti-dilution terms (broad-based weighted average) would give them extra shares, diluting the founder further.</div>`);
+  if (r.runOutWithoutSeed && r.minCash >= 0) msgs.push(`<div class="alert info">Without the seed, the pre-seed lasts to month ${r.runOutWithoutSeed - 1}. Start the seed process by month ${Math.max(1, r.runOutWithoutSeed - 7)}: rounds usually take about six months to close.</div>`);
+  a.innerHTML = msgs.join("");
 }
 
 // ---------------------------------------------------------------- views
@@ -345,24 +361,25 @@ function vOverview() {
   const cash = line(cashPts, { fmt: (v) => usd(v, 0), marks, ticks: Y.map((y) => ({ i: y * 12 - 1, t: "M" + y * 12 })), aria: "Cash by month" });
   const hc = bars(Y.map((y) => "Year " + y), [{ name: "This scenario", color: "#0dccf2", values: Y.map((y) => r.years[y].head) }, { name: "Plan", color: "#334155", values: Y.map((y) => BASE_RUN.years[y].head) }], { fmt: (v) => Math.round(v), labels: (v) => Math.round(v), h: 200, aria: "Headcount" });
   return `<div class="card"><h2>ARR by line, five years and the IPO track</h2><div class="sub">Year-end annual recurring revenue. Years 6 and 7 extrapolate year-5 growth slowing to ${pct(r.p.growthDecay, 0)} of the previous year's rate each year.</div>${arrChart}${legend(lines.map((k) => [LINE[k], COL[k]]).concat([["IPO track", "#0dccf2"]]))}</div>
-  <div class="grid2"><div class="card"><h2>Cash in the bank</h2><div class="sub">Rounds are sized to leave about ${r.p.buffer} months of costs after each one closes. Red dot: the lowest point (${usd(r.minCash)}, month ${r.minCashMonth}).</div>${cash}</div>
+  <div class="grid2"><div class="card"><h2>Cash in the bank</h2><div class="sub">Each round is sized to fund the company to the next round plus three months of costs. Red dot: the lowest point (${usd(r.minCash)}, month ${r.minCashMonth}).</div>${cash}</div>
   <div class="card"><h2>People at year end</h2><div class="sub">This scenario against the plan.</div>${hc}${legend([["This scenario", "#0dccf2"], ["Plan", "#334155"]])}</div></div>`;
 }
 
 function vRounds() {
   const r = R, holders = [];
   r.rounds.forEach((rd) => Object.keys(rd.cap).forEach((h) => { if (!holders.includes(h)) holders.push(h); }));
-  const rows = r.rounds.map((rd) => `<tr><td><b>${rd.name}</b>${rd.safe ? ' <span class="pill mid">SAFE</span>' : ""}</td><td class="n">${rd.month}</td><td class="n">${usd(rd.amount)}</td><td class="n">${usd(rd.arr)}</td>
+  const how = { ask: "At the ask", set: "Set pre-money", arr: "Trailing ARR x " + (r.p.laterPricing === "arr" ? "" : ""), share: "Fixed share sold", SAFE: "SAFE cap" };
+  const rows = r.rounds.map((rd) => `<tr><td><b>${rd.name}</b>${rd.safe ? ' <span class="pill mid">SAFE</span>' : ""}${rd.down ? ' <span class="pill no">Down round</span>' : ""}<div class="note">${rd.priced === "arr" ? "Trailing ARR x " + (rd.name === "Series A" ? r.p.aArrMult : r.p.bArrMult) : how[rd.priced]}</div></td><td class="n">${rd.month}</td><td class="n">${usd(rd.amount)}</td><td class="n">${usd(rd.arr)}</td>
     <td class="n">${rd.safe ? "cap " + usd(rd.post) : usd(rd.pre)}</td><td class="n">${rd.safe ? "–" : usd(rd.effectivePre)}</td><td class="n">${rd.safe ? "–" : usd(rd.post)}</td>
-    <td class="n">${rd.price ? "US$" + rd.price.toFixed(3) : "at seed"}</td><td class="n">${rd.safe ? "–" : pct(rd.investorsPct)}</td><td class="n">${rd.arr >= 50e3 && rd.post ? x(rd.post / rd.arr) : "–"}</td></tr>`).join("");
+    <td class="n">${rd.price ? "US$" + rd.price.toFixed(3) : "at seed"}</td><td class="n">${rd.safe ? "–" : pct(rd.investorsPct)}</td><td class="n">${(rd.name === "Series A" || rd.name === "Series B") && rd.arr > 0 ? x(rd.post / rd.arr) : "–"}</td></tr>`).join("");
   const cap = `<table><thead><tr><th>Holder</th>${r.rounds.map((rd) => `<th class="n">After ${rd.name}</th>`).join("")}<th class="n">After IPO</th></tr></thead><tbody>
     ${holders.map((h) => `<tr${h === "Founder" ? ' class="hl"' : ""}><td>${h}</td>${r.rounds.map((rd) => `<td class="n">${rd.cap[h] != null ? pct(rd.cap[h]) : ""}</td>`).join("")}<td class="n">${pct((r.rounds[r.rounds.length - 1].cap[h] || 0) * (1 - r.p.ipoNewShares))}</td></tr>`).join("")}
     <tr><td>IPO investors</td>${r.rounds.map(() => "<td></td>").join("")}<td class="n">${pct(r.p.ipoNewShares)}</td></tr></tbody></table>`;
   const founderShares = r.p.founderShares;
   const fv = r.rounds.map((rd) => (rd.price ? founderShares * rd.price : null));
-  const valChart = bars(r.rounds.map((rd) => rd.name).concat(["IPO (low)"]), [{ name: "Founder stake value", color: "#0dccf2", values: fv.map((v) => v || 0).concat([r.ipo.founderPostIpo * r.ipo.mcapLo * (1 + r.p.ipoNewShares)]) }], { fmt: (v) => usd(v, 0), labels: (v) => usd(v), h: 210, aria: "Founder stake value" });
+  const valChart = bars(r.rounds.map((rd) => rd.name).concat(["IPO (low)"]), [{ name: "Founder stake value", color: "#0dccf2", values: fv.map((v) => v || 0).concat([r.ipo.founderValueLo]) }], { fmt: (v) => usd(v, 0), labels: (v) => usd(v), h: 210, aria: "Founder stake value" });
   const stack = bars(r.rounds.map((rd) => "After " + rd.name), holders.map((h, i) => ({ name: h, color: ["#0dccf2", "#a78bfa", "#64748b", "#34d399", "#f5b544", "#fb7185", "#94a3b8"][i % 7], values: r.rounds.map((rd) => (rd.cap[h] || 0) * 100) })), { stacked: true, fmt: (v) => Math.round(v) + "%", h: 210, aria: "Ownership after each round" });
-  return `<div class="card"><h2>The rounds</h2><div class="sub">${r.p.laterPricing === "arr" ? "Series A and B are priced on trailing ARR, so the share sold moves with revenue." : "Seed and later rounds are priced by the share sold to new investors, which is how most priced rounds are set."} The option pool is created inside the pre-money, so the effective pre-money is lower than the headline. Amounts are sized by the model to leave ${r.p.buffer} months of costs.</div>
+  return `<div class="card"><h2>The rounds</h2><div class="sub">The seed is priced on team and market at a set pre-money, so needing more money means selling more of the company. ${r.p.laterPricing === "arr" ? "Series A and B are priced on trailing ARR, so lower revenue means a lower price and more dilution." : "Series A and B sell a fixed share; check the post-money / ARR column for realism."} The option pool is created inside the pre-money, so the effective pre-money is lower than the headline. Amounts are sized to fund the company to the next round plus three months.</div>
     <div class="tw"><table><thead><tr><th>Round</th><th class="n">Month</th><th class="n">Amount</th><th class="n">ARR then</th><th class="n">Pre-money</th><th class="n">Effective pre</th><th class="n">Post-money</th><th class="n">Price/share</th><th class="n">New investors</th><th class="n">Post / ARR</th></tr></thead><tbody>${rows}</tbody></table></div></div>
   <div class="card"><h2>Who owns what</h2><div class="sub">Each new round issues new shares, so every holder's percentage falls while the value of their shares rises if the price per share goes up. The founder starts with ${int(founderShares)} shares.</div><div class="tw">${cap}</div></div>
   <div class="grid2"><div class="card"><h2>Ownership after each round</h2>${stack}${legend(holders.map((h, i) => [h, ["#0dccf2", "#a78bfa", "#64748b", "#34d399", "#f5b544", "#fb7185", "#94a3b8"][i % 7]]))}</div>
@@ -377,17 +394,18 @@ function vExits() {
     <tr class="nt"><td colspan="9">${exitNote(e)}</td></tr>`).join("");
   const ipo = r.ipo;
   const lst = ipo.listing.map((l) => `<tr><td><b>${l.venue}</b></td><td>${l.need}</td><td class="n">${l.detail}</td><td>${l.ok ? '<span class="pill ok">Meets it</span>' : l.okHi ? '<span class="pill mid">At the high value</span>' : '<span class="pill no">Not yet</span>'}</td></tr>`).join("");
-  return `<div class="card"><h2>Exit routes at every stage</h2><div class="sub">Two ways a buyer could price the company: at the price the last investors just paid, or on revenue alone at ${x(r.p.acqLo)} to ${x(r.p.acqHi)} ARR (security IPOs listed near 7x to 10x ARR: Rubrik 7.2x, Netskope 10.3x). Investors hold a 1x non-participating preference: in a sale they take their money back first, or convert to shares if that pays more.</div>
+  return `<div class="card"><h2>Exit routes at every stage</h2><div class="sub">Two ways a buyer could price the company: at the price the last investors just paid, or on revenue alone at ${x(r.p.acqLo)} to ${x(r.p.acqHi)} ARR (security IPOs listed near 7x to 10x ARR: Rubrik 7.2x, Netskope 10.3x). Investors hold a 1x non-participating preference: in a sale they take their money back first, or convert to shares if that pays more. The option pool is counted as granted to staff.</div>
     <div class="tw"><table class="exits"><thead><tr><th>When</th><th class="n">Month</th><th class="n">ARR</th><th class="n">Repaid first</th><th class="n">Founder %</th><th class="n">Sale at round price</th><th class="n">Founder gets</th><th class="n">Sale on revenue</th><th class="n">Founder gets</th></tr></thead><tbody>${rows}</tbody></table></div></div>
-  <div class="card"><h2>IPO-ready track, years 6 and 7</h2><div class="sub">Year-6 ARR ${usd(ipo.a6)}, valued at ${x(r.p.ipoLo)} to ${x(r.p.ipoHi)}: ${usd(ipo.mcapLo)} to ${usd(ipo.mcapHi)}. The IPO sells ${pct(r.p.ipoNewShares, 0)} new shares; the founder then holds ${pct(ipo.founderPostIpo)}, worth ${usd(ipo.founderValueLo)} to ${usd(ipo.founderValueHi)}. No listing is planned inside five years.</div>
+  <div class="card"><h2>IPO-ready track, years 6 and 7</h2><div class="sub">Year-6 ARR ${usd(ipo.a6)} (growth ${pct(ipo.g6, 0)}, extrapolated), existing shares valued at ${x(r.p.ipoLo)} to ${x(r.p.ipoHi)} ARR: ${usd(ipo.mcapLo)} to ${usd(ipo.mcapHi)}; market value after the IPO ${usd(ipo.postLo)} to ${usd(ipo.postHi)}. Listed security companies were valued near 7x to 10x ARR at US$700M+ of ARR; a smaller company may price lower. The IPO sells ${pct(r.p.ipoNewShares, 0)} new shares; the founder then holds ${pct(ipo.founderPostIpo)}, worth ${usd(ipo.founderValueLo)} to ${usd(ipo.founderValueHi)}. No listing is planned inside five years.</div>
     <div class="tw"><table><thead><tr><th>Where</th><th>What it requires</th><th class="n">Our value</th><th>Status</th></tr></thead><tbody>${lst}</tbody></table></div>
     <p class="note">Before any listing: three years of audited accounts, an independent board with audit and risk committees, SOC 2 Type II and ISO 27001, and a prospectus that discloses every earlier investment (see Company audit). Rules: SGX Mainboard Rule 210(2)(c) as amended 29 Oct 2025; HKEX Chapter 18C thresholds reduced until 31 Aug 2027; Nasdaq standards approved 18 Dec 2025. Check with listing counsel.</p></div>`;
 }
 function exitNote(e) {
   if (e.arr < 50e3) return "Pre-revenue: a buyer pays for the team and technology; investors are repaid first.";
-  if (e.founderLo < e.evLo * 0.25) return "Early on, a revenue-only price sits below the money invested, so investors take it all. Selling this early only makes sense at or near the round price.";
-  if (e.label.startsWith("End")) return "A profitable company: a sale or the IPO track.";
-  return "Investors convert to shares; proceeds split by ownership.";
+  if (e.evLo < e.prefTotal) return "At a revenue-only price the sale is below the money invested, so investors take their money back first. Selling this early only makes sense near the round price.";
+  if (e.prefTakenLo) return "Some investors take their money back rather than convert; the founder shares what is left.";
+  if (e.label.startsWith("End")) return R.breakeven ? "A self-funding company: a trade sale or the IPO track." : "Not yet self-funding: a sale or a further round.";
+  return "Every investor converts to shares; proceeds split by ownership.";
 }
 
 function stages() {
@@ -431,7 +449,10 @@ function vSpend() {
   const val = (y, k) => (k === "people" ? r.years[y].people : k === "contingency" ? r.years[y].contingency : r.years[y].costs[k]);
   const cols = ["#a78bfa", "#f5b544", "#0dccf2", "#64748b", "#94a3b8", "#34d399", "#fb7185", "#5fe3ff", "#f472b6", "#334155"];
   const chart = bars(Y.map((y) => "Year " + y), keys.map(([k, t], i) => ({ name: t, color: cols[i], values: Y.map((y) => val(y, k)) })), { stacked: true, fmt: (v) => usd(v, 0), labels: (v) => usd(v), aria: "Costs by type" });
-  return `<div class="card"><h2>Where the money goes</h2><div class="sub">Operating costs by type and year, in US$.</div>${chart}${legend(keys.map(([, t], i) => [t, cols[i]]))}</div>
+  const uf = r.useOfFunds;
+  const ufTable = `<div class="card"><h2>Use of funds by round</h2><div class="sub">Spending between one round and the next, including contingency. Revenue earned in the same months pays for part of it.</div><div class="tw"><table><thead><tr><th>Round</th><th class="n">Months</th><th class="n">Raised</th><th class="n">Engineering and product</th><th class="n">Sales and marketing</th><th class="n">Admin, legal, audit, tools</th><th class="n">Cloud and infrastructure</th><th class="n">Revenue earned</th></tr></thead><tbody>
+    ${uf.map((u) => { const t = u.eng + u.sm + u.ga + u.infra; return `<tr><td><b>${u.name}</b></td><td class="n">${u.from}–${u.to}</td><td class="n">${usd(u.raised)}</td><td class="n">${usd(u.eng)} (${pct(u.eng / t, 0)})</td><td class="n">${usd(u.sm)} (${pct(u.sm / t, 0)})</td><td class="n">${usd(u.ga)} (${pct(u.ga / t, 0)})</td><td class="n">${usd(u.infra)} (${pct(u.infra / t, 0)})</td><td class="n">${usd(u.revenue)}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+  return ufTable + `<div class="card"><h2>Where the money goes</h2><div class="sub">Operating costs by type and year, in US$.</div>${chart}${legend(keys.map(([, t], i) => [t, cols[i]]))}</div>
   <div class="card"><div class="tw"><table><thead><tr><th>US$</th>${Y.map((y) => `<th class="n">Year ${y}</th>`).join("")}</tr></thead><tbody>
   ${keys.map(([k, t]) => `<tr><td>${t}</td>${Y.map((y) => `<td class="n">${usd(val(y, k))}</td>`).join("")}</tr>`).join("")}
   <tr class="tot"><td>Operating costs</td>${Y.map((y) => `<td class="n">${usd(r.years[y].opex)}</td>`).join("")}</tr>
@@ -446,37 +467,57 @@ function vAudit() {
   const pl = [["Revenue", "revenue"], ["Operating costs", "opex"], ["Net burn", "burn"], ["Funding received", "funding"], ["Cash at year end", "cash"]];
   const reg = Object.keys(shares).map((h) => { const rd = r.rounds.find((x) => x.name === h); return `<tr><td>${h}</td><td class="n">${int(shares[h])}</td><td class="n">${pct(shares[h] / total)}</td><td class="n">${rd ? usd(rd.amount) : h === "Founder" ? "founder shares" : "options"}</td><td class="n">${usd(shares[h] * lastPrice)}</td><td class="n">${rd ? x(shares[h] * lastPrice / rd.amount) : "–"}</td></tr>`; }).join("");
   const disc = ipo.disclosure.map((d) => `<tr><td>${d.name}</td><td class="n">Month ${d.month}</td><td class="n">${int(d.shares)}</td><td class="n">${usd(d.cost)}</td><td class="n">US$${d.costPerShare.toFixed(3)}</td><td class="n">${pct(d.discountLo)} – ${pct(d.discountHi)}</td><td class="n">${x(d.moicLo)} – ${x(d.moicHi)}</td></tr>`).join("");
-  return `<div class="card"><h2>Income and cash, year by year</h2><div class="tw"><table><thead><tr><th>US$</th>${Y.map((y) => `<th class="n">Year ${y}</th>`).join("")}</tr></thead><tbody>
+  const ue = [["New business accounts won", (u, y) => int(r.years[y].newAccounts)],
+    ["Cost to win a business account (sales and marketing ÷ new accounts)", (u) => u.cac ? usd(u.cac) : "–"],
+    ["First-year ARR of a new account", (u) => usd(u.newArrPer)],
+    ["Months to earn back the cost to win (gross margin)", (u) => u.payback ? u.payback.toFixed(1) : "–"],
+    ["Gross margin (after cloud, hosting, infrastructure)", (u) => (u.gm != null ? pct(u.gm, 0) : "–")],
+    ["Seat revenue kept from last year's accounts (net retention)", (u) => pct(u.seatRetention, 0)],
+    ["Accounts kept a year later (logo retention)", (u) => pct(u.logoRetention, 0)],
+    ["Largest single contract, share of ARR", (u) => (u.topContract ? pct(u.topContract, 1) : "–")]];
+  const ueTable = `<div class="card"><h2>Unit economics</h2><div class="sub">What it costs to win a customer and how long it takes to earn that back. Sales and marketing = sales, partner and customer-success salaries plus marketing spend.</div><div class="tw"><table><thead><tr><th></th>${Y.map((y) => `<th class="n">Year ${y}</th>`).join("")}</tr></thead><tbody>${ue.map(([t, f]) => `<tr><td>${t}</td>${Y.map((y) => `<td class="n">${f(r.years[y].unit, y)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="note">Rules of thumb investors use: winning a customer should pay back within 12 to 24 months; net retention above 100% means existing customers grow. Our seat retention combines ${pct(r.p.logoChurn, 1)} of accounts lost a month with ${pct(r.p.expansion, 1)} seat growth a month.</p></div>`;
+  return ueTable + `<div class="card"><h2>Income and cash, year by year</h2><div class="tw"><table><thead><tr><th>US$</th>${Y.map((y) => `<th class="n">Year ${y}</th>`).join("")}</tr></thead><tbody>
     ${pl.map(([t, k]) => `<tr${k === "cash" ? ' class="tot"' : ""}><td>${t}</td>${Y.map((y) => `<td class="n">${usd(r.years[y][k])}</td>`).join("")}</tr>`).join("")}
     <tr><td>People at year end</td>${Y.map((y) => `<td class="n">${r.years[y].head}</td>`).join("")}</tr>
     <tr><td>Months of runway at year end</td>${Y.map((y) => `<td class="n">${r.years[y].burn <= 0 ? "self-funding" : (r.years[y].cash / r.years[y].monthlyOpex).toFixed(1)}</td>`).join("")}</tr></tbody></table></div></div>
   <div class="card"><h2>Share register after ${last.name}</h2><div class="sub">Value at the ${last.name} price of US$${lastPrice.toFixed(3)} per share. Multiple = value now ÷ money invested.</div><div class="tw"><table><thead><tr><th>Holder</th><th class="n">Shares</th><th class="n">Ownership</th><th class="n">Invested</th><th class="n">Value at last price</th><th class="n">Multiple</th></tr></thead><tbody>${reg}</tbody></table></div></div>
-  <div class="card"><h2>Prospectus view: every pre-IPO investment</h2><div class="sub">What a listing document discloses about earlier investors (HKEX requires each investor's cost per share and discount to the IPO price; a US S-1 shows every share sale in the past three years). IPO price per share before new shares: US$${ipo.ipoPriceLo.toFixed(2)} to US$${ipo.ipoPriceHi.toFixed(2)}.</div><div class="tw"><table><thead><tr><th>Investor</th><th class="n">Invested</th><th class="n">Shares</th><th class="n">Amount</th><th class="n">Cost per share</th><th class="n">Discount to IPO price</th><th class="n">Multiple at IPO</th></tr></thead><tbody>${disc}</tbody></table></div></div>`;
+  <div class="card"><h2>Prospectus view: every pre-IPO investment</h2><div class="sub">What a listing document discloses about earlier investors (HKEX requires each investor's cost per share and discount to the IPO price; a US S-1 shows every share sale in the past three years). IPO price per share before new shares: US$${ipo.ipoPriceLo.toFixed(2)} to US$${ipo.ipoPriceHi.toFixed(2)}.</div><div class="tw"><table><thead><tr><th>Investor</th><th class="n">When</th><th class="n">Shares</th><th class="n">Amount invested</th><th class="n">Cost per share</th><th class="n">Discount to IPO price</th><th class="n">Multiple at IPO</th></tr></thead><tbody>${disc}</tbody></table></div></div>`;
 }
 
 function vQA() {
   const qs = [
-    ["You have no revenue. What if growth is half your plan?", "half"],
-    ["And if half growth means a lower Series A price?", "halfArr"],
-    ["What if no phone maker signs?", "noRom"],
-    ["What if phone deals take a year longer?", "romLate"],
-    ["What if no organisation buys the organisation-wide firewall?", "noOrg"],
-    ["What does the business look like without the new engines?", "base"],
-    ["Why US$7 a seat? What happens at list price?", "list"],
-    ["We want 25% at the seed.", "seed25"],
-    ["Could you hire more slowly?", "slow"],
-    ["Would you take the pre-seed as a SAFE?", "safe"],
-    ["What happens in a downturn?", "down"],
-    ["Will you need a Series B?", "seriesB"],
+    ["What if growth is half your plan?", "half"], ["What if the seed takes three months longer?", "seedLate"],
+    ["What if your pre-seed investors miss the second tranche?", "tranche"], ["What if no phone maker signs?", "noRom"],
+    ["What if phone deals take a year longer?", "romLate"], ["What if no organisation buys the organisation-wide firewall?", "noOrg"],
+    ["What does the business look like without the new engines?", "base"], ["Why US$7 a seat? What happens at list price?", "list"],
+    ["You have no customers. What if the first one pays only in month 7?", "lateRev"], ["We want 25% at the seed.", "seed25"],
+    ["Could you hire more slowly?", "slow"], ["Would you take the pre-seed as a SAFE?", "safe"],
+    ["What happens in a downturn?", "down"], ["Will you need a Series B?", "seriesB"],
   ];
-  return `<div class="card"><h2>Investor questions</h2><div class="sub">Click a question: the whole model changes to that case. The figures across the top show the change against the plan; every tab updates. Click "Reset to the plan" on the left to go back.</div>
-  <div class="qa">${qs.map(([q, id]) => { const s = SCENARIOS.find((z) => z[0] === id); return `<button data-s="${id}"><b>${esc(q)}</b>${esc(s[3])}</button>`; }).join("")}</div></div>
-  <div class="card"><h2>The answer on screen now</h2>${answer()}</div>`;
+  const sv = E.sensitivity(INPUTS, P);
+  const sens = sv.rows.map((row) => ({ ...row, spread: Math.abs(row.hi.years[5].arr - row.lo.years[5].arr) })).sort((a, b) => b.spread - a.spread);
+  const fl = (rr) => rr.rounds[rr.rounds.length - 1].founder;
+  const be = (rr) => (rr.breakeven ? "M" + rr.breakeven : "none");
+  const talk = [
+    ["What traction do you have?", "Live on Chrome and Android since October 2026, pre-revenue, no paying customers yet. Founder-led outreach to Singapore firms starts in December with a free 30-day pilot. Use “First customer pays in month 7” to show the plan still holds with a late start."],
+    ["Isn't an organisation-wide firewall surveillance?", "It is opt-in by the organisation, runs on each device, decrypts no traffic, acts only on messages to AI tools, shows the person every hold, and for this product stores no message text."],
+    ["What if something happens to you, the founder?", "The opening hires are named in the Team tab and start with the pre-seed; the code and model are documented. By month 12 the plan has a team of seven."],
+    ["Why would phone makers pay?", "Privacy sells phones and business device programmes need a control they can show. No phone revenue counts before a signed paid pilot; switch it off to show the business without it."],
+    ["How good is the detection?", "Rules with validators: precise on IDs, card numbers and keys, weaker on free text. A person always decides. A published benchmark is part of this round."],
+  ];
+  return `<div class="card"><h2>Investor questions</h2><div class="sub">Click a question: the whole model changes to that case. The figures across the top show the change against the plan, and every tab updates. "Reset to the plan" on the left goes back.</div>
+  <div class="qa">${qs.map(([q, id]) => { const sc = SCENARIOS.find((z) => z[0] === id); return `<button data-s="${id}"><b>${esc(q)}</b>${esc(sc[3])}</button>`; }).join("")}</div></div>
+  <div class="card"><h2>The answer on screen now</h2>${answer()}</div>
+  <div class="card"><h2>What moves the result most</h2><div class="sub">Each input changed on its own, around the inputs on screen now. Sorted by the effect on year-5 ARR.</div><div class="tw"><table><thead><tr><th>Change</th><th class="n">Year-5 ARR</th><th class="n">Break-even</th><th class="n">Raised</th><th class="n">Founder after last round</th></tr></thead><tbody>
+    <tr class="hl"><td>On screen now</td><td class="n">${usd(sv.base.years[5].arr)}</td><td class="n">${be(sv.base)}</td><td class="n">${usd(sv.base.totalRaised)}</td><td class="n">${pct(fl(sv.base))}</td></tr>
+    ${sens.map((row) => `<tr><td>${esc(row.label)}</td><td class="n">${usd(row.lo.years[5].arr)} / ${usd(row.hi.years[5].arr)}</td><td class="n">${be(row.lo)} / ${be(row.hi)}</td><td class="n">${usd(row.lo.totalRaised)} / ${usd(row.hi.totalRaised)}</td><td class="n">${pct(fl(row.lo))} / ${pct(fl(row.hi))}</td></tr>`).join("")}</tbody></table></div></div>
+  <div class="card"><h2>Questions the numbers cannot answer: what to say</h2>${talk.map(([q, a]) => `<p style="margin:8px 0"><b>${esc(q)}</b><br><span class="note" style="color:var(--body)">${esc(a)}</span></p>`).join("")}</div>`;
 }
 function answer() {
   const r = R, b = BASE_RUN, lr = r.rounds[r.rounds.length - 1], lb = b.rounds[b.rounds.length - 1];
   const s = SCENARIOS.find((z) => z[0] === SCEN);
-  return `<p class="note" style="color:var(--body);font-size:13.5px">${s ? esc(s[3]) : "Custom inputs."} Year-5 ARR ${usd(r.years[5].arr)} (plan ${usd(b.years[5].arr)}); raised ${usd(r.totalRaised)} (plan ${usd(b.totalRaised)}); founder after ${lr.name} ${pct(lr.founder)} (plan ${pct(lb.founder)}); ${r.breakeven ? "break-even in month " + r.breakeven : "no break-even by month 60"} (plan month ${b.breakeven}); IPO value in year 6 ${usd(r.ipo.mcapLo)} to ${usd(r.ipo.mcapHi)}, ${r.ipo.listing[0].ok ? "clears" : r.ipo.listing[0].okHi ? "clears only at the high value of" : "does not clear"} SGX's S$300M market-value route.</p>`;
+  return `<p class="note" style="color:var(--body);font-size:13.5px">${s ? esc(s[3]) : "Custom inputs."} Year-5 ARR ${usd(r.years[5].arr)} (plan ${usd(b.years[5].arr)}); raised ${usd(r.totalRaised)} (plan ${usd(b.totalRaised)}); founder after ${lr.name} ${pct(lr.founder)} (plan ${pct(lb.founder)}); ${r.breakeven ? "break-even in month " + r.breakeven : "no break-even by month 60"} (plan month ${b.breakeven}); IPO value in year 6 ${usd(r.ipo.postLo)} to ${usd(r.ipo.postHi)}, ${r.ipo.listing[0].ok ? "clears" : r.ipo.listing[0].okHi ? "clears only at the high value of" : "does not clear"} SGX's S$300M market-value route.</p>`;
 }
 
 function vChecks() {

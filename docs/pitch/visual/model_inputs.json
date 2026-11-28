@@ -571,10 +571,18 @@
   ],
   "preseed_usd": 769230.7692307692,
   "preseed_pre_usd": 2307692.3076923075,
-  "target_dilution": {
-   "Seed": 0.2,
-   "Series A": 0.2
-  },
+  "preseed_tranches": [
+   [
+    1,
+    0.6
+   ],
+   [
+    7,
+    0.4
+   ]
+  ],
+  "seed_pre_usd": 14000000,
+  "a_arr_multiple": 30,
   "pool_post": {
    "Seed": 0.1,
    "Series A": 0.12

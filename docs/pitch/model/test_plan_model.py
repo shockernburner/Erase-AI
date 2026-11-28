@@ -71,17 +71,23 @@ class TestCapTable(unittest.TestCase):
         for s in snaps:
             self.assertAlmostEqual(sum(s["pct"].values()), 1.0, places=9)
 
-    def test_plan_rounds_by_dilution(self):
+    def test_plan_rounds_priced(self):
         plan = pm.plan_case(self.__class__.inp, pm.PLAN)
         r = {x["name"]: x for x in plan["rounds"]}
         self.assertEqual(list(r), ["Pre-seed", "Seed", "Series A"])
-        self.assertAlmostEqual(r["Pre-seed"]["investors_pct"], 769231 / (769231 + 3_000_000 / 1.3), delta=0.001)
-        self.assertAlmostEqual(r["Seed"]["investors_pct"], 0.20, places=6)
-        self.assertAlmostEqual(r["Seed"]["pre_usd"], r["Seed"]["amount_usd"] / 0.2 - r["Seed"]["amount_usd"], delta=1)
+        self.assertAlmostEqual(r["Pre-seed"]["investors_pct"], 0.25, places=6)
+        self.assertAlmostEqual(r["Seed"]["pre_usd"], 14_000_000, delta=1)
         self.assertAlmostEqual(r["Seed"]["cap"]["Option pool"], 0.10, places=6)
+        self.assertAlmostEqual(r["Series A"]["pre_usd"], r["Series A"]["arr_at_round_usd"] * 30, delta=1)
         self.assertAlmostEqual(r["Series A"]["cap"]["Option pool"], 0.12, places=6)
-        f = 0.75 * 0.70 / 0.90 * 0.68
-        self.assertAlmostEqual(r["Series A"]["founder_after"], f, delta=0.002)
+        d = r["Series A"]["amount_usd"] / (r["Series A"]["pre_usd"] + r["Series A"]["amount_usd"])
+        f = r["Seed"]["founder_after"] / 0.90 * (1 - d - 0.12)
+        self.assertAlmostEqual(r["Series A"]["founder_after"], f, places=6)
+        months = plan["months"]
+        self.assertAlmostEqual(months[0]["funding"] / 1.3, 0.6 * 1_000_000 / 1.3, delta=1)
+        self.assertAlmostEqual(months[6]["funding"] / 1.3, 0.4 * 1_000_000 / 1.3, delta=1)
+        be = plan["breakeven_month"]
+        self.assertTrue(all(m["burn"] <= 0 for m in months[be - 1:]))
 
     @classmethod
     def setUpClass(cls):

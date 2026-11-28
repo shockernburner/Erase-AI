@@ -113,7 +113,7 @@
      "Pre-seed": 0.25
     },
     "founder_after": 0.75,
-    "method": "Pre-revenue: priced at the ask (S$3.0M pre-money)",
+    "method": "Pre-revenue: priced at the ask (S$3.0M pre-money), two tranches",
     "modelled": true
    },
    {
@@ -133,7 +133,7 @@
      "Seed": 0.2
     },
     "founder_after": 0.525,
-    "method": "Priced so new investors buy 20%; option pool topped up to 10% of post-money inside the pre-money",
+    "method": "Set pre-money (team and market); option pool inside the pre-money",
     "modelled": true
    },
    {
@@ -141,32 +141,32 @@
     "month": 30,
     "amount_usd": 8500000.0,
     "arr_at_round_usd": 1112303.863470903,
-    "pre_usd": 34000000.0,
-    "post_usd": 42500000.0,
-    "effective_pre_usd": 32111111.111111112,
-    "price_per_share_usd": 1.6858333333333333,
-    "investors_pct": 0.2,
+    "pre_usd": 33369115.90412709,
+    "post_usd": 41869115.90412709,
+    "effective_pre_usd": 31494246.661813155,
+    "price_per_share_usd": 1.653447949745191,
+    "investors_pct": 0.20301360122968687,
     "cap": {
-     "Founder": 0.3966666666666666,
-     "Pre-seed": 0.1322222222222222,
+     "Founder": 0.39490873261601595,
+     "Pre-seed": 0.13163624420533865,
      "Option pool": 0.11999999999999998,
-     "Seed": 0.1511111111111111,
-     "Series A": 0.2
+     "Seed": 0.15044142194895846,
+     "Series A": 0.20301360122968687
     },
-    "founder_after": 0.3966666666666666,
-    "method": "Priced so new investors buy 20%; option pool topped up to 12% of post-money inside the pre-money",
+    "founder_after": 0.39490873261601595,
+    "method": "Trailing ARR x 30; option pool inside the pre-money",
     "modelled": true
    }
   ],
   "min_cash_usd": 181298.92580021603,
   "breakeven_month": 53,
   "cash_by_month_usd": [
-   748142.4664649572,
-   727215.7156024786,
-   706453.4603347055,
-   677280.9638735522,
-   638745.8086882262,
-   600384.050095573,
+   440450.15877264953,
+   419523.4079101709,
+   398761.15264239785,
+   369588.6561812445,
+   331053.5009959184,
+   292691.7424032652,
    562493.2655499474,
    525074.9823847042,
    479075.36126672296,
