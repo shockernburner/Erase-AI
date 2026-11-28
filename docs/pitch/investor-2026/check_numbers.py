@@ -18,7 +18,7 @@ VERSION = re.compile(r"\b\d+\.\d+\.\d+\b")
 CLOCK = re.compile(r"\b\d{1,2}:\d{2}\b")
 FORBIDDEN = [r"active pilots?", r"\bAI detection\b", r"\bVPN\b", r"\bno retention\b", r"\bfirst\b", r"\bonly\b",
              r"\$99\b", r"7-day trial", r"\bPhD\b", r"\bdoctora", r"\binstalls?\b", r"\busers\b",
-             r"IPO (?:in|by|within) (?:year )?[1-5]\b", r"\bguarantee", r"\bAI-powered\b"]
+             r"IPO (?:in|by|within) (?:year )?[1-5]\b", r"\bguarantee", r"\bAI-powered\b", r"\bgateway\b"]
 # S$ figures that restate the pre-seed ask; numbers in the address and contact lines.
 EXTRA = ["1.0M", "3.0M", "600k", "400k", "200", "8243", "0739", "049422", "202606980"]
 

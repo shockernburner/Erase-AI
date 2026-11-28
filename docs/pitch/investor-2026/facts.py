@@ -60,6 +60,7 @@ def build():
     L5 = y5["arr_by_line_usd"]
     f["y5_share_new"] = pct((L5["sector"] + L5["rom"] + L5["gateway"]) / y5["arr_usd"])
     f["y5_personal_api"] = usd(L5["personal"] + L5["api"])
+    f["y5_share_pa"] = pct((L5["personal"] + L5["api"]) / y5["arr_usd"])
     f["base_raised"] = usd(sum(B["years"][y]["funding_usd"] for y in yrs))
     f["plan_vs_base_y5"] = f"{P['years']['5']['arr_usd'] / B['years']['5']['arr_usd']:.1f}x"
     f["breakeven_plan"] = str(P["breakeven_month"])
@@ -94,6 +95,12 @@ def build():
         "fx": f"{A['fx']:.2f}", "core_mult": f"{A['core_multiplier']:.1f}",
         "tranche_close": usd(600_000 / FX), "tranche_m7": usd(400_000 / FX),
     }
+    import sys
+    sys.path.insert(0, MODEL)
+    from plan_model import PLAN
+    roles = PLAN["extra_roles"]
+    f["hire_partner_sales"] = str(min(m for r, m, _ in roles if r.startswith("OEM, carrier")))
+    f["hire_integration"] = str(min(m for r, m, _ in roles if r.startswith("OEM / mobile integration")))
     for s in sources:
         f["sources"][s["id"]] = s
     # Plain constants the text may use (months, years, plan sizes, product versions). Anything else must come from above.

@@ -32,7 +32,7 @@ PLAN = {
     "extra_roles": (
         [("Sector detection engineer", m, 10000) for m in (14, 18, 22, 26, 32, 40)]
         + [("OEM / mobile integration engineer", m, 11000) for m in (24, 26, 28, 36, 40, 44)]
-        + [("Gateway / platform engineer", m, 10500) for m in (30, 34, 38, 42, 46, 50)]
+        + [("Organisation-wide platform engineer", m, 10500) for m in (30, 34, 38, 42, 46, 50)]
         + [("Compliance and privacy counsel", m, 12000) for m in (24, 36, 48)]
         + [("OEM, carrier and partner sales", m, 11000) for m in (20, 26, 32, 38, 44, 48, 52, 56)]
         + [("Customer success", m, 7500) for m in (20, 28, 36, 44, 50, 56)]
@@ -281,7 +281,7 @@ def write_workbook(path, inp, base, plan, ipo):
     rows = [("USD to SGD", PLAN["fx"]), ("Core account curve multiplier (workbook upside)", PLAN["core_multiplier"]),
             ("Sector pack price, US$ per seat per month", PLAN["sector_price"]),
             ("ROM / OEM fee, US$ per device per year", PLAN["rom_fee"]),
-            ("Gateway hosting, share of gateway revenue", PLAN["gateway_hosting"]),
+            ("Organisation-wide firewall hosting, share of its revenue", PLAN["gateway_hosting"]),
             ("Developer API subscriptions by month 60", PLAN["api_subs_m60"]),
             ("Developer API price, US$ per month", PLAN["api_price"]),
             ("Cash buffer after each round, months of opex", PLAN["buffer_months"]),
@@ -289,7 +289,7 @@ def write_workbook(path, inp, base, plan, ipo):
             ("Forward ARR multiple for round pricing, high", PLAN["forward_arr_multiple"][1])]
     for k, val in rows:
         s.append([k, val]); s.cell(s.max_row, 2).font = BLUE
-    s.append([]); s.append(["Year", "Sector attach rate", "ROM devices", "Gateway contracts", "US$ per contract", "Marketing x base"])
+    s.append([]); s.append(["Year", "Sector attach rate", "ROM devices", "Organisation-wide contracts", "US$ per contract", "Marketing x base"])
     for y in range(1, 6):
         n, p = PLAN["gateway"][y]
         s.append([y, PLAN["sector_attach"][y], PLAN["rom_devices"][y], n, p, PLAN["marketing_multiplier"][y]])
@@ -304,7 +304,7 @@ def write_workbook(path, inp, base, plan, ipo):
         s.append([label] + [round(v) for v in vals])
     s.append(["PLAN CASE"])
     for lab, sub in (("ARR: core B2B seats", "core"), ("ARR: Personal", "personal"), ("ARR: sector packs", "sector"),
-                     ("ARR: phone software (ROM)", "rom"), ("ARR: gateway", "gateway"), ("ARR: Developer API", "api")):
+                     ("ARR: phone software (ROM)", "rom"), ("ARR: organisation-wide firewall", "gateway"), ("ARR: Developer API", "api")):
         row(lab, plan, "arr_by_line_usd", sub)
     for lab, key in (("Year-end ARR", "arr_usd"), ("Revenue in year", "revenue_usd"), ("Headcount (year end)", "headcount"),
                      ("Operating cost", "opex_usd"), ("Net burn", "burn_usd"), ("Funding in year", "funding_usd"),
