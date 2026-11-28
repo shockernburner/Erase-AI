@@ -54,6 +54,39 @@ class TestModel(unittest.TestCase):
         self.assertAlmostEqual(sum(lines.values()), plan["years"][5]["arr_usd"], delta=1)
         self.assertIn("personal", lines)
 
+class TestCapTable(unittest.TestCase):
+    def test_research_worked_example(self):
+        # research_notes/IPO disclosure and round valuation/dilution_mechanics.md section 6
+        snaps = pm.cap_table([
+            {"name": "SAFE", "safe": True, "amount": 500_000, "cap": 5_000_000},
+            {"name": "Seed", "amount": 3_000_000, "pre": 12_000_000, "pool_post": 0.10},
+            {"name": "Series A", "amount": 10_000_000, "pre": 30_000_000, "pool_post": 0.12},
+        ])
+        seed, a = snaps[1], snaps[2]
+        self.assertAlmostEqual(seed["pct"]["Founder"], 0.630, delta=0.0005)
+        self.assertAlmostEqual(seed["price"], 0.945, delta=0.0005)
+        self.assertAlmostEqual(seed["effective_pre"], 10_500_000, delta=1_000)
+        self.assertAlmostEqual(a["pct"]["Founder"], 0.441, delta=0.0005)
+        self.assertAlmostEqual(a["price"], 1.764, delta=0.0005)
+        for s in snaps:
+            self.assertAlmostEqual(sum(s["pct"].values()), 1.0, places=9)
+
+    def test_plan_rounds_by_dilution(self):
+        plan = pm.plan_case(self.__class__.inp, pm.PLAN)
+        r = {x["name"]: x for x in plan["rounds"]}
+        self.assertEqual(list(r), ["Pre-seed", "Seed", "Series A"])
+        self.assertAlmostEqual(r["Pre-seed"]["investors_pct"], 769231 / (769231 + 3_000_000 / 1.3), delta=0.001)
+        self.assertAlmostEqual(r["Seed"]["investors_pct"], 0.20, places=6)
+        self.assertAlmostEqual(r["Seed"]["pre_usd"], r["Seed"]["amount_usd"] / 0.2 - r["Seed"]["amount_usd"], delta=1)
+        self.assertAlmostEqual(r["Seed"]["cap"]["Option pool"], 0.10, places=6)
+        self.assertAlmostEqual(r["Series A"]["cap"]["Option pool"], 0.12, places=6)
+        f = 0.75 * 0.70 / 0.90 * 0.68
+        self.assertAlmostEqual(r["Series A"]["founder_after"], f, delta=0.002)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.inp = pm.read_inputs(pm.WORKBOOK)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -41,12 +41,13 @@ PLAN = {
         + [("Finance, HR and operations", m, 8000) for m in (26, 38, 50, 58)] + [("CFO", 40, 18000)]
         + [("Product and design", m, 11000) for m in (28, 36, 44, 52)]
     ),
-    "round_months": (1, 15, 30, 48),
-    "round_names": ("Pre-seed", "Seed", "Series A", "Series B"),
+    "round_months": (1, 15, 30),
+    "round_names": ("Pre-seed", "Seed", "Series A"),
     "preseed_usd": 1_000_000 / 1.30,              # S$1.0M ask
-    "preseed_pre_usd": (1_500_000 / 1.30, 3_000_000 / 1.30),  # cross-checks .. ask anchor (S$)
-    "forward_arr_multiple": (8, 12),              # pre-money = forward 12-month ARR x 8..12 (estimate)
-    "esop_topup": {"Seed": 0.10, "Series A": 0.05, "Series B": 0.05},
+    "preseed_pre_usd": 3_000_000 / 1.30,          # S$3.0M pre-money ask
+    "target_dilution": {"Seed": 0.20, "Series A": 0.20},   # share sold to new investors (market median about 20%)
+    "pool_post": {"Seed": 0.10, "Series A": 0.12},         # option pool as % of post-money, created in the pre-money
+    "founder_shares": 10_000_000,
     "buffer_months": 9,
     "round_step": 500_000,
 }
@@ -157,6 +158,50 @@ def base_case(inp):
             "breakeven_month": next((m["m"] for m in months if m["burn"] <= 0), None)}
 
 
+# ---------------------------------------------------------------- cap table
+def cap_table(rounds, founder_shares=10_000_000):
+    """Ownership after each round. Priced rounds put any option-pool top-up in the pre-money (market practice).
+
+    rounds: [{"name", "amount", and one of "pre" (pre-money) or "dilution" (share sold); optional "pool_post"
+    (total pool as % of post-money)}]; or a post-money SAFE {"name", "safe": True, "amount", "cap"} that converts at
+    the next priced round. Returns one snapshot per round: shares, pct, price, pre, post, effective_pre.
+    """
+    shares = {"Founder": float(founder_shares)}
+    pending, snaps = [], []
+    for r in rounds:
+        if r.get("safe"):
+            pending.append(r)
+            snaps.append({"name": r["name"], "shares": dict(shares), "pct": _pct(shares), "price": None,
+                          "pre": None, "post": r["cap"], "effective_pre": None, "safe": True})
+            continue
+        base = sum(shares.values())
+        for sf in pending:  # post-money SAFE: % = amount / cap of the capitalisation before the priced round
+            k = sf["amount"] / sf["cap"]
+            shares[sf["name"]] = k / (1 - sum(x["amount"] / x["cap"] for x in pending)) * base
+        pending = []
+        pool0 = shares.get("Option pool", 0.0)
+        others = sum(v for k, v in shares.items() if k != "Option pool")
+        post = r["amount"] / r["dilution"] if "dilution" in r else r["pre"] + r["amount"]
+        d = r["amount"] / post
+        q = r.get("pool_post")
+        total = others / (1 - d - q) if q is not None else (others + pool0) / (1 - d)
+        if q is not None and q * total < pool0:  # existing pool already large enough: no top-up
+            total, q = (others + pool0) / (1 - d), None
+        new_pool = q * total - pool0 if q is not None else 0.0
+        if new_pool:
+            shares["Option pool"] = pool0 + new_pool
+        shares[r["name"]] = shares.get(r["name"], 0.0) + d * total
+        price = r["amount"] / (d * total)
+        snaps.append({"name": r["name"], "shares": dict(shares), "pct": _pct(shares), "price": price,
+                      "pre": post - r["amount"], "post": post, "effective_pre": post - r["amount"] - new_pool * price})
+    return snaps
+
+
+def _pct(shares):
+    t = sum(shares.values())
+    return {k: v / t for k, v in shares.items()}
+
+
 # ---------------------------------------------------------------- plan case
 def plan_case(inp, P):
     fx = P["fx"]
@@ -204,24 +249,27 @@ def plan_case(inp, P):
     months = run(rounds_sgd)
     years = _years(months, fx)
 
-    # valuations and ownership
-    rounds, founder = [], 1.0
+    # valuations and ownership: pre-seed at the ask; later rounds priced by the share sold, pool in the pre-money
+    spec = []
     for i, (name, m) in enumerate(zip(P["round_names"], rm)):
         amount = rounds_sgd[m] / fx
         if i == 0:
-            lo, hi = P["preseed_pre_usd"]
-            method = "Pre-revenue: priced at the ask (S$3.0M pre-money), the top of a S$1.5M to S$3.0M range"
+            spec.append({"name": name, "amount": amount, "pre": P["preseed_pre_usd"]})
         else:
-            fwd = months[min(m + 11, 59)]["arr"] / fx
-            lo, hi = fwd * P["forward_arr_multiple"][0], fwd * P["forward_arr_multiple"][1]
-            method = "Forward 12-month ARR x 8 to 12 (estimate)"
-        used = hi if i == 0 else (lo + hi) / 2  # pre-seed priced at the ask anchor; later rounds at the mid-point
-        investors = amount / (used + amount)
-        esop = P["esop_topup"].get(name, 0)
-        founder = founder * (1 - investors) * (1 - esop)
-        rounds.append({"name": name, "month": m, "amount_usd": amount, "arr_at_round_usd": months[m - 1]["arr"] / fx, "pre_low_usd": lo, "pre_high_usd": hi,
-                       "method": method, "investors_own_mid": investors, "esop_topup": esop,
-                       "founder_after": founder, "modelled": True})
+            spec.append({"name": name, "amount": amount, "dilution": P["target_dilution"][name],
+                         "pool_post": P["pool_post"].get(name)})
+    snaps = cap_table(spec, P["founder_shares"])
+    rounds = []
+    for i, (sp, sn, m) in enumerate(zip(spec, snaps, rm)):
+        arr = months[m - 1]["arr"] / fx
+        rounds.append({"name": sp["name"], "month": m, "amount_usd": sp["amount"], "arr_at_round_usd": arr,
+                       "pre_usd": sn["pre"], "post_usd": sn["post"], "effective_pre_usd": sn["effective_pre"],
+                       "price_per_share_usd": sn["price"], "investors_pct": sn["pct"][sp["name"]],
+                       "cap": sn["pct"], "founder_after": sn["pct"]["Founder"],
+                       "method": ("Pre-revenue: priced at the ask (S$3.0M pre-money)" if i == 0 else
+                                  f"Priced so new investors buy {sp['dilution']:.0%}; option pool topped up to "
+                                  f"{sp['pool_post']:.0%} of post-money inside the pre-money"),
+                       "modelled": True})
     return {"months": months, "years": years, "rounds": rounds,
             "min_cash_usd": min(x["cash"] for x in months) / fx,
             "breakeven_month": next((x["m"] for x in months if x["m"] > 24 and x["burn"] <= 0), None)}
