@@ -96,6 +96,25 @@ function shapeBars(s, x, y, w, h, groups, max) {
     txt(s, g.label, { x: x + i * gw, y: base + 0.08, w: gw, h: 0.28, fontSize: 12, color: K.mu, align: "center" });
   });
 }
+// Table drawn from text boxes and divider lines, so Keynote cannot re-flow it. rows[0] is the header row.
+// Each cell is { text, options } (options: color, bold, align, fontSize).
+function shapeTable(s, x, y, colW, rows, rowH, headH) {
+  const w = colW.reduce((a, b) => a + b, 0);
+  headH = headH || rowH;
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: headH, fill: { color: K.card }, line: { color: K.card, width: 0 } });
+  let top = y;
+  rows.forEach((r, i) => {
+    const h = i === 0 ? headH : rowH;
+    let cx = x;
+    r.forEach((c, j) => {
+      txt(s, c.text, Object.assign({ x: cx + 0.08, y: top, w: colW[j] - 0.16, h, valign: "middle", fontSize: 13 }, c.options));
+      cx += colW[j];
+    });
+    top += h;
+    s.addShape(pres.shapes.LINE, { x, y: top, w, h: 0, line: { color: K.line, width: 1 } });
+  });
+  return top;
+}
 const yrs = ["1", "2", "3", "4", "5"];
 const Y = (y) => F.years[y];
 const A = F.assumptions;
@@ -270,9 +289,8 @@ const A = F.assumptions;
   ];
   const head = { bold: true, color: K.cyan, fontSize: 13, fill: { color: K.card } };
   const cell = { color: K.body, fontSize: 13 };
-  s.addTable([[{ text: "Pack", options: head }, { text: "Example checks (planned)", options: head }, { text: "From", options: head }],
-    ...rows.map((r) => [{ text: r[0], options: Object.assign({}, cell, { bold: true, color: K.fg }) }, { text: r[1], options: cell }, { text: r[2], options: cell }])],
-  { x: M, y: 2.1, w: 8.3, colW: [1.9, 5.4, 1.0], fontFace: FONT, border: { type: "solid", color: K.line, pt: 0.75 }, rowH: 0.52, margin: 0.08 });
+  shapeTable(s, M, 2.1, [1.9, 5.4, 1.0], [[{ text: "Pack", options: head }, { text: "Example checks (planned)", options: head }, { text: "From", options: head }],
+    ...rows.map((r) => [{ text: r[0], options: Object.assign({}, cell, { bold: true, color: K.fg }) }, { text: r[1], options: cell }, { text: r[2], options: cell }])], 0.6, 0.45);
   card(s, 9.2, 2.1, 3.53, 3.75);
   txt(s, A.sector_price, { x: 9.5, y: 2.35, w: 3, h: 0.7, fontSize: 36, bold: true, color: K.cyan });
   txt(s, "per seat per month, added to the seat", { x: 9.5, y: 3.05, w: 3, h: 0.5, fontSize: 13 });
@@ -337,8 +355,7 @@ const A = F.assumptions;
     row("Raised in the year, plan", yrs.map((y) => Y(y).funding)),
     row("Cash at year end, plan", yrs.map((y) => Y(y).cash)),
   ];
-  s.addTable(rows, { x: M, y: 2.05, w: W - 2 * M, colW: [2.63, 1.9, 1.9, 1.9, 1.9, 1.9], fontFace: FONT, rowH: 0.4,
-    border: { type: "solid", color: K.line, pt: 0.75 }, margin: [0.04, 0.1, 0.04, 0.1] });
+  shapeTable(s, M, 2.05, [2.88, 1.85, 1.85, 1.85, 1.85, 1.85], rows, 0.4);
   note(s, `Base case: the existing model (core seats and Personal), same prices and costs. Plan: the same with the account curve at ${A.core_mult} times and the three new engines. ${F.breakeven_plan === F.breakeven_base ? `Both reach operating break-even in month ${F.breakeven_plan}.` : `Operating break-even in month ${F.breakeven_plan} (plan) and month ${F.breakeven_base} (base).`} Negative burn means cash generated. Every figure is an assumption we intend to test.`, 5.85);
 }
 
@@ -401,8 +418,7 @@ const A = F.assumptions;
     { text: "ARR at round", options: head }, { text: "Pre-money (estimate)", options: head }, { text: "Founder after", options: head }],
   ...F.rounds.map((r) => [{ text: r.name, options: Object.assign({}, c, { bold: true, color: K.fg }) }, { text: r.month, options: c },
     { text: r.amount, options: c }, { text: r.arr_at, options: c }, { text: r.pre, options: c }, { text: r.founder, options: c }])];
-  s.addTable(rows, { x: M, y: 2.05, w: 7.7, colW: [1.15, 0.65, 1.35, 1.1, 2.55, 0.9], fontFace: FONT, rowH: 0.42,
-    border: { type: "solid", color: K.line, pt: 0.75 }, margin: [0.04, 0.08, 0.04, 0.08] });
+  shapeTable(s, M, 2.05, [1.05, 0.75, 1.5, 1.05, 2.35, 1.0], rows, 0.42, 0.55);
   txt(s, `Rounds are sized to leave about ${A.buffer} months of operating cost in the bank at close (${F.raised_total} in total). Pre-seed priced at the ask, the top of its range. Later rounds: forward 12-month plan ARR times ${A.mult_lo} to ${A.mult_hi}, so they rest on the plan being met. Founder stake uses the ask for the pre-seed and the mid-point of each range after, with option-pool top-ups of ${F.rounds[1].esop} at seed and ${F.rounds[2].esop} at Series A and B. Series B is modelled as a working-capital buffer, not a lead institutional round. All estimates by method, not market quotes.`,
     { x: M, y: 4.55, w: 7.7, h: 1.9, fontSize: 11.5, color: K.mu });
   card(s, 8.6, 2.05, 4.13, 4.4);
