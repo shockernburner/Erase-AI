@@ -79,6 +79,42 @@ function stat(s, x, y, w, big, label, color) {
   txt(s, big, { x, y, w, h: 0.95, fontSize: 48, bold: true, color: color || K.cyan });
   txt(s, label, { x, y: y + 1.0, w, h: 1.1, fontSize: 15, color: K.body });
 }
+// Bar chart drawn from shapes, so labels sit on their bars in every app (Keynote moves native chart labels).
+// groups: [{ label, bars: [{ v, text, color }] }]
+function shapeBars(s, x, y, w, h, groups, max) {
+  const n = groups.length, per = groups[0].bars.length;
+  const gw = w / n, bw = Math.min(0.75, (gw * 0.7) / per), base = y + h - 0.35;
+  s.addShape(pres.shapes.LINE, { x, y: base, w, h: 0, line: { color: K.line, width: 1 } });
+  groups.forEach((g, i) => {
+    const gx = x + i * gw + (gw - bw * per) / 2;
+    g.bars.forEach((b, j) => {
+      const bh = Math.max(0.03, (b.v / max) * (h - 0.8));
+      const bx = gx + j * bw;
+      s.addShape(pres.shapes.RECTANGLE, { x: bx + 0.03, y: base - bh, w: bw - 0.06, h: bh, fill: { color: b.color }, line: { color: b.color, width: 0 } });
+      txt(s, b.text, { x: bx - 0.3, y: base - bh - 0.32, w: bw + 0.6, h: 0.28, fontSize: per > 1 ? 11 : 13, color: K.fg, align: "center" });
+    });
+    txt(s, g.label, { x: x + i * gw, y: base + 0.08, w: gw, h: 0.28, fontSize: 12, color: K.mu, align: "center" });
+  });
+}
+// Table drawn from text boxes and divider lines, so Keynote cannot re-flow it. rows[0] is the header row.
+// Each cell is { text, options } (options: color, bold, align, fontSize).
+function shapeTable(s, x, y, colW, rows, rowH, headH) {
+  const w = colW.reduce((a, b) => a + b, 0);
+  headH = headH || rowH;
+  s.addShape(pres.shapes.RECTANGLE, { x, y, w, h: headH, fill: { color: K.card }, line: { color: K.card, width: 0 } });
+  let top = y;
+  rows.forEach((r, i) => {
+    const h = i === 0 ? headH : rowH;
+    let cx = x;
+    r.forEach((c, j) => {
+      txt(s, c.text, Object.assign({ x: cx + 0.08, y: top, w: colW[j] - 0.16, h, valign: "middle", fontSize: 13 }, c.options));
+      cx += colW[j];
+    });
+    top += h;
+    s.addShape(pres.shapes.LINE, { x, y: top, w, h: 0, line: { color: K.line, width: 1 } });
+  });
+  return top;
+}
 const yrs = ["1", "2", "3", "4", "5"];
 const Y = (y) => F.years[y];
 const A = F.assumptions;
@@ -147,7 +183,7 @@ const A = F.assumptions;
   const cards = [
     ["Chrome extension", "ChatGPT, Claude, Gemini and Replit. Free checks run on the device. Paid plans read attachments in the browser and offer a clean copy."],
     ["Android app", "A send gate inside the AI apps the person chooses, plus EraseAI Safe files and a dataset sanitizer."],
-    ["Teams dashboard", "Invite people and see an audit log of decisions (level, action, category), never the text anyone typed."],
+    ["Teams dashboard", "Invite people and see an audit log of decisions (level, action, category). The owner never sees what anyone typed; a switch that stores no message text ships in this round."],
     ["Developer API", "Scan the text going into and out of your own AI application. Keys, request logs and webhooks."],
   ];
   cards.forEach((c, i) => {
@@ -207,7 +243,7 @@ const A = F.assumptions;
   const lines = [
     ["Sector packs", `${A.sector_price} per seat per month, on top of the seat`],
     ["Phone software", `${A.rom_fee} per device per year, paid by the phone maker or carrier`],
-    ["Gateway", `annual contracts of ${A.gw_y4_p} to ${A.gw_y5_p}`],
+    ["Organisation-wide", `annual contracts of ${A.gw_y4_p} to ${A.gw_y5_p}`],
   ];
   lines.forEach((l, i) => {
     const x = M + i * 4.1;
@@ -253,9 +289,8 @@ const A = F.assumptions;
   ];
   const head = { bold: true, color: K.cyan, fontSize: 13, fill: { color: K.card } };
   const cell = { color: K.body, fontSize: 13 };
-  s.addTable([[{ text: "Pack", options: head }, { text: "Example checks (planned)", options: head }, { text: "From", options: head }],
-    ...rows.map((r) => [{ text: r[0], options: Object.assign({}, cell, { bold: true, color: K.fg }) }, { text: r[1], options: cell }, { text: r[2], options: cell }])],
-  { x: M, y: 2.1, w: 8.3, colW: [1.9, 5.4, 1.0], fontFace: FONT, border: { type: "solid", color: K.line, pt: 0.75 }, rowH: 0.52, margin: 0.08 });
+  shapeTable(s, M, 2.1, [1.9, 5.4, 1.0], [[{ text: "Pack", options: head }, { text: "Example checks (planned)", options: head }, { text: "From", options: head }],
+    ...rows.map((r) => [{ text: r[0], options: Object.assign({}, cell, { bold: true, color: K.fg }) }, { text: r[1], options: cell }, { text: r[2], options: cell }])], 0.6, 0.45);
   card(s, 9.2, 2.1, 3.53, 3.75);
   txt(s, A.sector_price, { x: 9.5, y: 2.35, w: 3, h: 0.7, fontSize: 36, bold: true, color: K.cyan });
   txt(s, "per seat per month, added to the seat", { x: 9.5, y: 3.05, w: 3, h: 0.5, fontSize: 13 });
@@ -271,22 +306,16 @@ const A = F.assumptions;
   bullets(s, ["Phone makers and carriers preload the send-point check in device software, starting with business phones.",
     "Why they would pay: privacy is a selling point, and business device programmes need a control they can show.",
     `Priced at ${A.rom_fee} per device per year. A paid pilot of ${A.rom_y3} devices in year 3, ${A.rom_y4} in year 4, ${A.rom_y5} in year 5.`,
-    "Gated: the Android send gate proven at scale, a policy review, and a signed pilot before any revenue counts."],
-  { x: M, y: 2.15, w: 6.6, h: 4.0, fontSize: 16, paraSpaceAfter: 12 });
-  s.addChart(pres.charts.BAR, [{ name: "Phone software ARR", labels: ["Year 3", "Year 4", "Year 5"],
-    values: [Y("3").lines_raw.rom, Y("4").lines_raw.rom, Y("5").lines_raw.rom] }], {
-    x: 7.6, y: 2.1, w: 5.13, h: 3.9, barDir: "col", chartColors: [K.violet], showValue: true, dataLabelPosition: "outEnd",
-    dataLabelFormatCode: "$#,##0.0,,\"M\"", dataLabelColor: K.fg, dataLabelFontSize: 13, dataLabelFontFace: FONT,
-    showTitle: true, title: "Phone software ARR (US$)", titleColor: K.mu, titleFontSize: 13, titleFontFace: FONT,
-    catAxisLabelColor: K.mu, catAxisLabelFontFace: FONT, catAxisLabelFontSize: 12, valAxisHidden: true,
-    valGridLine: { style: "none" }, catGridLine: { style: "none" }, catAxisLineShow: false, showLegend: false,
-  });
-  note(s, `${A.rom_y5} devices at ${A.rom_fee} each is ${Y("5").lines.rom} a year. Not built today; Android work needs a policy review before release.`, 6.25);
+    `The sales cycle is long, so it starts early: the partnerships lead opens phone-maker and carrier talks in year 1, partner sales join in month ${F.hire_partner_sales} and integration engineers in month ${F.hire_integration}.`],
+  { x: M, y: 2.15, w: 6.6, h: 4.0, fontSize: 15.5, paraSpaceAfter: 10 });
+  txt(s, "Phone software ARR (US$)", { x: 7.6, y: 2.1, w: 5.13, h: 0.3, fontSize: 13, color: K.mu, align: "center" });
+  shapeBars(s, 7.9, 2.5, 4.6, 3.6, ["3", "4", "5"].map((y) => ({ label: "Year " + y, bars: [{ v: Y(y).lines_raw.rom, text: Y(y).lines.rom, color: K.violet }] })), Y("5").lines_raw.rom);
+  note(s, `${A.rom_y5} devices at ${A.rom_fee} each is ${Y("5").lines.rom} a year. Not built today; revenue counts from a signed, paid pilot, and Android work needs a policy review before release.`, 6.25);
 }
 
-// 13 Engine 3: gateway -------------------------------------------------------
+// 13 Engine 3: organisation-wide firewall -------------------------------------------------------
 {
-  const s = content("Growth engine 3", "One check, switched on for every managed device");
+  const s = content("Growth engine 3: organisation-wide firewall", "One check, switched on for every managed device");
   const boxes = [
     ["Organisation, sector body or carrier", "Opts in, and sets the rules."],
     ["Device management", "Pushes the same on-device check to the phones and laptops it already manages."],
@@ -326,8 +355,7 @@ const A = F.assumptions;
     row("Raised in the year, plan", yrs.map((y) => Y(y).funding)),
     row("Cash at year end, plan", yrs.map((y) => Y(y).cash)),
   ];
-  s.addTable(rows, { x: M, y: 2.05, w: W - 2 * M, colW: [2.63, 1.9, 1.9, 1.9, 1.9, 1.9], fontFace: FONT, rowH: 0.4,
-    border: { type: "solid", color: K.line, pt: 0.75 }, margin: [0.04, 0.1, 0.04, 0.1] });
+  shapeTable(s, M, 2.05, [2.88, 1.85, 1.85, 1.85, 1.85, 1.85], rows, 0.4);
   note(s, `Base case: the existing model (core seats and Personal), same prices and costs. Plan: the same with the account curve at ${A.core_mult} times and the three new engines. ${F.breakeven_plan === F.breakeven_base ? `Both reach operating break-even in month ${F.breakeven_plan}.` : `Operating break-even in month ${F.breakeven_plan} (plan) and month ${F.breakeven_base} (base).`} Negative burn means cash generated. Every figure is an assumption we intend to test.`, 5.85);
 }
 
@@ -340,7 +368,7 @@ const A = F.assumptions;
     { name: "Business seats", labels: yrs.map((y) => "Year " + y), values: L("core") },
     { name: "Sector packs", labels: yrs.map((y) => "Year " + y), values: L("sector") },
     { name: "Phone software", labels: yrs.map((y) => "Year " + y), values: L("rom") },
-    { name: "Gateway", labels: yrs.map((y) => "Year " + y), values: L("gateway") },
+    { name: "Organisation-wide", labels: yrs.map((y) => "Year " + y), values: L("gateway") },
     { name: "Personal and API", labels: yrs.map((y) => "Year " + y), values: pa },
   ], {
     x: M, y: 2.0, w: 8.2, h: 4.6, barDir: "col", barGrouping: "stacked", chartColors: [K.cyan, K.green, K.violet, K.amber, K.mu],
@@ -350,94 +378,127 @@ const A = F.assumptions;
     valGridLine: { color: "1E2B3D", size: 0.5 }, catGridLine: { style: "none" },
   });
   const y5 = Y("5").lines;
-  const items = [["Business seats", y5.core, K.cyan], ["Sector packs", y5.sector, K.green], ["Phone software", y5.rom, K.violet], ["Gateway", y5.gateway, K.amber], ["Personal and API", F.y5_personal_api, K.mu]];
+  const items = [["Business seats", y5.core, K.cyan], ["Sector packs", y5.sector, K.green], ["Phone software", y5.rom, K.violet], ["Organisation-wide", y5.gateway, K.amber], ["Personal and API", F.y5_personal_api, K.mu]];
   txt(s, "Year 5 ARR by line", { x: 9.2, y: 2.1, w: 3.5, h: 0.4, fontSize: 15, bold: true, color: K.fg });
   items.forEach((it, i) => {
     txt(s, it[1], { x: 9.2, y: 2.55 + i * 0.68, w: 1.6, h: 0.5, fontSize: 22, bold: true, color: it[2] });
-    txt(s, it[0], { x: 10.85, y: 2.67 + i * 0.68, w: 1.9, h: 0.4, fontSize: 13 });
+    txt(s, it[0], { x: 10.75, y: 2.67 + i * 0.68, w: 1.9, h: 0.4, fontSize: 13 });
   });
-  txt(s, `Sector packs, phone software and the gateway are ${F.y5_share_new} of year-5 ARR; business seats are ${F.y5_share_core}. The plan is ${F.plan_vs_base_y5} the base case.`, { x: 9.2, y: 5.85, w: 3.53, h: 0.8, fontSize: 12.5, color: K.mu });
+  txt(s, `Year 5: business seats ${F.y5_share_core}, the three new engines ${F.y5_share_new}, Personal and API ${F.y5_share_pa}. The plan is ${F.plan_vs_base_y5} the base case.`, { x: 9.2, y: 5.85, w: 3.53, h: 0.8, fontSize: 12.5, color: K.mu });
 }
 
 // 16 Team --------------------------------------------------------------------
 {
   const s = content("Team and hiring", `From one founder to ${Y("5").head} people, hired against milestones`);
-  s.addChart(pres.charts.BAR, [
-    { name: "Plan", labels: yrs.map((y) => "Year " + y), values: yrs.map((y) => Y(y).head_raw) },
-    { name: "Base case", labels: yrs.map((y) => "Year " + y), values: yrs.map((y) => F.base[y].head_raw) },
-  ], {
-    x: M, y: 2.0, w: 5.6, h: 4.4, barDir: "col", chartColors: [K.cyan, K.dim], showValue: true, dataLabelPosition: "outEnd",
-    dataLabelColor: K.body, dataLabelFontSize: 11, dataLabelFontFace: FONT, showLegend: true, legendPos: "b", legendColor: K.body,
-    legendFontFace: FONT, legendFontSize: 12, catAxisLabelColor: K.mu, catAxisLabelFontFace: FONT, catAxisLabelFontSize: 12,
-    valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
-  });
+  shapeBars(s, M, 2.1, 5.6, 4.0, yrs.map((y) => ({ label: "Year " + y, bars: [
+    { v: Y(y).head_raw, text: Y(y).head, color: K.cyan }, { v: F.base[y].head_raw, text: F.base[y].head, color: K.dim }] })), Y("5").head_raw);
+  s.addShape(pres.shapes.RECTANGLE, { x: 2.2, y: 6.28, w: 0.16, h: 0.16, fill: { color: K.cyan }, line: { color: K.cyan, width: 0 } });
+  txt(s, "Plan", { x: 2.42, y: 6.24, w: 0.8, h: 0.25, fontSize: 12 });
+  s.addShape(pres.shapes.RECTANGLE, { x: 3.3, y: 6.28, w: 0.16, h: 0.16, fill: { color: K.dim }, line: { color: K.dim, width: 0 } });
+  txt(s, "Base case", { x: 3.52, y: 6.24, w: 1.2, h: 0.25, fontSize: 12 });
   const stages = [
-    ["Pre-seed", "Detection, Android and platform engineers; partnerships lead; customer success; security and compliance; part-time finance."],
-    ["Seed", "Sector detection engineers, sales and partner managers, customer success, marketing."],
-    ["Series A", "Phone-maker integration and gateway engineers, compliance counsel, solutions architects, product and design, a CFO."],
-    ["Series B", "Regional sales and partner teams, more gateway and sector engineers, finance and operations."],
+    ["Pre-seed", "Detection, Android and platform engineers; a partnerships lead who opens phone-maker and carrier talks; customer success; security and compliance; part-time finance."],
+    ["Seed", `Sector detection engineers, phone-maker and carrier partner sales (month ${F.hire_partner_sales}), integration engineers (month ${F.hire_integration}), compliance counsel, marketing, product and design.`],
+    ["Series A", "Organisation-wide platform engineers, solutions architects, more integration and partner sales, a product manager and a CFO."],
+    ["Series B", "Regional sales, partner teams, customer success, finance and operations."],
   ];
   stages.forEach((st, i) => {
-    txt(s, st[0], { x: 6.6, y: 2.05 + i * 1.1, w: 1.5, h: 0.4, fontSize: 15, bold: true, color: K.cyan2 });
-    txt(s, st[1], { x: 8.15, y: 2.05 + i * 1.1, w: 4.58, h: 1.0, fontSize: 13 });
+    txt(s, st[0], { x: 6.6, y: 2.05 + i * 1.08, w: 1.5, h: 0.4, fontSize: 15, bold: true, color: K.cyan2 });
+    txt(s, st[1], { x: 8.15, y: 2.05 + i * 1.08, w: 4.58, h: 1.0, fontSize: 13 });
   });
-  note(s, "Each hire starts when the milestone before it is met, not before. The Hiring and PlanAssumptions sheets list every role, start month and salary.", 6.5);
+  note(s, "Each hire starts when the milestone before it is met, not before. The Hiring and PlanAssumptions sheets list every role, start month and salary.", 6.6);
 }
 
 // 17 Rounds and IPO track -----------------------------------------------------
 {
-  const s = content("Funding path", "Four rounds over five years, then an IPO-ready track");
-  const head = { bold: true, color: K.cyan, fontSize: 12.5 };
+  const s = content("Funding path", "Three rounds to break-even, then an IPO-ready track");
+  const head = { bold: true, color: K.cyan, fontSize: 12 };
   const c = { color: K.body, fontSize: 12.5 };
   const rows = [[{ text: "Round", options: head }, { text: "Month", options: head }, { text: "Amount", options: head },
-    { text: "ARR at round", options: head }, { text: "Pre-money (estimate)", options: head }, { text: "Founder after", options: head }],
+    { text: "ARR then", options: head }, { text: "Pre-money", options: head }, { text: "Effective pre", options: head },
+    { text: "Investors buy", options: head }, { text: "Founder after", options: head }, { text: "How it is priced", options: head }],
   ...F.rounds.map((r) => [{ text: r.name, options: Object.assign({}, c, { bold: true, color: K.fg }) }, { text: r.month, options: c },
-    { text: r.amount, options: c }, { text: r.arr_at, options: c }, { text: r.pre, options: c }, { text: r.founder, options: c }])];
-  s.addTable(rows, { x: M, y: 2.05, w: 7.7, colW: [1.25, 0.75, 1.4, 1.15, 2.2, 0.95], fontFace: FONT, rowH: 0.42,
-    border: { type: "solid", color: K.line, pt: 0.75 }, margin: [0.04, 0.08, 0.04, 0.08] });
-  txt(s, `Each round is sized to leave about ${A.buffer} months of operating cost in the bank when it closes (${F.raised_total} in total). Pre-seed: priced at the ask, the top of the range (S$1.0M at S$3.0M pre-money). Later rounds: forward 12-month plan ARR times ${A.mult_lo} to ${A.mult_hi}, so they rest on the plan being met. Estimates by method, not market quotes.`,
-    { x: M, y: 4.7, w: 7.7, h: 1.2, fontSize: 12.5, color: K.mu });
-  card(s, 8.6, 2.05, 4.13, 4.4);
-  txt(s, "IPO-ready track, years 6 and 7", { x: 8.85, y: 2.25, w: 3.7, h: 0.4, fontSize: 15, bold: true, color: K.fg });
-  txt(s, [{ text: `Year 6: ${F.ipo.y6} ARR.  Year 7: ${F.ipo.y7}.`, options: { breakLine: true, bold: true, color: K.cyan } },
-    { text: "extrapolated, with growth slowing each year", options: {} }], { x: 8.85, y: 2.7, w: 3.7, h: 0.75, fontSize: 13 });
-  bullets(s, ["Three years of audited accounts", "An independent board and audit committee", "SOC 2 Type II and ISO 27001", "Growth and a path to profit at the scale growth boards expect"],
-    { x: 8.85, y: 3.55, w: 3.7, h: 2.0, fontSize: 12.5, paraSpaceAfter: 4 });
-  txt(s, `A pre-IPO round could price at ${F.ipo.pre} (year-6 ARR times 6 to 10, illustrative). No listing is planned inside five years.`, { x: 8.85, y: 5.45, w: 3.7, h: 0.95, fontSize: 11, color: K.mu });
+    { text: r.amount, options: c }, { text: r.arr_at, options: c }, { text: r.pre, options: c }, { text: r.effective_pre, options: c },
+    { text: r.investors, options: c }, { text: r.founder, options: c }, { text: r.method, options: c }])];
+  shapeTable(s, M, 2.0, [1.15, 0.75, 1.6, 1.05, 1.15, 1.25, 1.25, 1.25, 2.68], rows, 0.44, 0.5);
+  card(s, M, 4.0, 5.95, 2.6);
+  txt(s, "How the price is set", { x: M + 0.25, y: 4.15, w: 5.4, h: 0.4, fontSize: 15, bold: true, color: K.fg });
+  bullets(s, [`Each round funds the company to the next one plus three months of costs: ${F.raised_total} in total.`,
+    `Seed: a set pre-money of ${A.seed_pre}, priced on team and market. Needing more money means selling more.`,
+    `Series A: trailing ARR x ${A.a_mult}. Lower revenue means a lower price and more dilution.`,
+    `The option pool (${A.pool_seed}, then ${A.pool_a}) sits inside the pre-money, as investors require. All prices are estimates by method.`],
+    { x: M + 0.25, y: 4.6, w: 5.45, h: 1.95, fontSize: 12, paraSpaceAfter: 3 });
+  card(s, 6.78, 4.0, 5.95, 2.6);
+  txt(s, "IPO-ready track, years 6 and 7", { x: 7.03, y: 4.15, w: 5.4, h: 0.4, fontSize: 15, bold: true, color: K.fg });
+  txt(s, [{ text: `Year 6: ${F.ipo.y6} ARR. Year 7: ${F.ipo.y7} (extrapolated).`, options: { breakLine: true, bold: true, color: K.cyan } },
+    { text: `Market value after listing ${F.ipo.post} (${F.ipo.post_sgd}) at 6 to 10 times year-6 ARR, ${F.ipo.sgx_ok ? "clearing" : "near"} SGX's ${F.ipo.sgx_route} market-value route.`, options: {} }],
+    { x: 7.03, y: 4.6, w: 5.45, h: 0.95, fontSize: 12.5 });
+  txt(s, "Before listing: three years of audited accounts, an independent board, SOC 2 Type II and ISO 27001. No listing is planned inside five years.",
+    { x: 7.03, y: 5.6, w: 5.45, h: 0.9, fontSize: 11.5, color: K.mu });
 }
 
-// 18 Risks -------------------------------------------------------------------
+// 18 Ownership and exits ---------------------------------------------------------
+{
+  const s = content("Ownership and exits", "Who owns what, and what each exit pays");
+  const head = { bold: true, color: K.cyan, fontSize: 12 };
+  const c = { color: K.body, fontSize: 11.5 };
+  const capRows = [[{ text: "Holder", options: head }, ...F.rounds.map((r) => ({ text: "After " + r.name, options: head })), { text: "After IPO", options: head }],
+    ...F.cap.map((h) => [{ text: h.holder, options: Object.assign({}, c, { bold: h.holder === "Founder", color: h.holder === "Founder" ? K.cyan2 : K.body }) },
+      ...h.after.map((v) => ({ text: v, options: c })), { text: h.ipo, options: c }]),
+    [{ text: "IPO investors", options: c }, ...F.rounds.map(() => ({ text: "", options: c })), { text: "15.0%", options: c }]];
+  shapeTable(s, M, 2.0, [1.45, 1.05, 1.0, 1.15, 1.0], capRows, 0.38, 0.5);
+  txt(s, "Every round issues new shares, so each holder's percentage falls while the value of the shares rises with the price.",
+    { x: M, y: 4.95, w: 5.65, h: 0.6, fontSize: 11.5, color: K.mu });
+  const ex = F.exits.filter((e) => e.label !== "After Pre-seed");
+  const exRows = [[{ text: "If sold", options: head }, { text: "At the round price", options: head }, { text: "Founder gets", options: head },
+    { text: "On revenue (6-10x ARR)", options: head }, { text: "Founder gets", options: head }],
+    ...ex.map((e) => [{ text: e.label, options: Object.assign({}, c, { bold: true, color: K.fg }) },
+      { text: e.round_price, options: c }, { text: e.founder_round, options: c }, { text: e.revenue_sale_short, options: c }, { text: e.founder_revenue_short, options: c }]),
+    [{ text: "IPO, year 6", options: Object.assign({}, c, { bold: true, color: K.fg }) }, { text: F.ipo.post_short, options: c }, { text: F.ipo.founder_value_short, options: c },
+      { text: "", options: c }, { text: "", options: c }]];
+  shapeTable(s, 6.55, 2.0, [1.25, 1.25, 1.2, 1.35, 1.13], exRows, 0.52, 0.5);
+  txt(s, "Investors hold a standard 1x non-participating preference: in a sale they take their money back before anyone else, or convert to shares if that pays more. A revenue-based price soon after a round sits below the money invested, so an early sale makes sense near the round price, not below it.",
+    { x: 6.55, y: 4.7, w: 6.18, h: 1.2, fontSize: 11.5, color: K.mu });
+}
+
+// 19 Risks -------------------------------------------------------------------
 {
   const s = content("What could go wrong", "The honest list");
   const rows = [
     ["Detection is rules and can miss things.", "A published benchmark, a person decides at Send, and sector packs built with advisers."],
     ["Traction is early.", `Pilots before scale. If the engines stall, hiring falls back to the base case, which breaks even in month ${F.breakeven_base} with ${F.base_raised} raised.`],
     ["One founder.", "Opening hires are named and hiring is gated on milestones."],
-    ["Phone makers and carriers move slowly.", "Phone software counts from a signed, paid pilot in year 3, not before."],
-    ["A gateway could be seen as surveillance.", "Opt-in, on the device, no decryption, no message text kept, people see every hold."],
+    ["Phone makers and carriers move slowly.", "Talks start in year 1; phone software counts from a signed, paid pilot in year 3, not before."],
+    ["An organisation-wide check could be seen as surveillance.", "Opt-in, on the device, no decryption, no message text kept, people see every hold."],
     ["AI sites change their pages.", "Tests against real hosts and fast updates. A store once rejected a build for code readability; we fixed it and added a test."],
   ];
-  const a = { color: K.fg, bold: true, fontSize: 13.5 }, b = { color: K.mu, fontSize: 13.5 };
-  s.addTable(rows.map((r) => [{ text: r[0], options: a }, { text: r[1], options: b }]),
-    { x: M, y: 2.05, w: W - 2 * M, colW: [4.6, 7.53], fontFace: FONT, rowH: 0.62, border: { type: "solid", color: K.line, pt: 0.75 }, margin: [0.06, 0.1, 0.06, 0.1] });
+  // Drawn as text and divider lines (Keynote re-flows native tables).
+  const top = 2.05, rh = 0.68, w = W - 2 * M;
+  rows.forEach((r, i) => {
+    const y = top + i * rh;
+    s.addShape(pres.shapes.LINE, { x: M, y, w, h: 0, line: { color: K.line, width: 1 } });
+    txt(s, r[0], { x: M, y: y + 0.1, w: 4.3, h: rh - 0.15, fontSize: 14, bold: true, color: K.fg });
+    txt(s, r[1], { x: M + 4.6, y: y + 0.1, w: w - 4.6, h: rh - 0.15, fontSize: 14, color: K.mu });
+  });
+  s.addShape(pres.shapes.LINE, { x: M, y: top + rows.length * rh, w, h: 0, line: { color: K.line, width: 1 } });
 }
 
-// 19 The ask -----------------------------------------------------------------
+// 20 The ask -----------------------------------------------------------------
 {
-  const s = content("The ask", "About US$770k (S$1.0M) to build a company-grade control");
+  const s = content("The ask", `${A.ask[0].toUpperCase() + A.ask.slice(1)} (${A.ask_sgd}) to build a company-grade control`);
   card(s, M, 2.1, 6.4, 4.2);
-  txt(s, "What it buys (14 months)", { x: M + 0.3, y: 2.3, w: 5.8, h: 0.4, fontSize: 17, bold: true, color: K.cyan2 });
+  txt(s, `What it buys (to month ${F.cash.runout_without_seed})`, { x: M + 0.3, y: 2.3, w: 5.8, h: 0.4, fontSize: 17, bold: true, color: K.cyan2 });
   bullets(s, ["Central policy, single sign-on and SCIM, audit export and a SIEM hook", "A company switch that stores no message text",
     "Managed rollout proven on Google Workspace and Intune", "Singapore and Hong Kong identifiers extended (UEN, address formats)",
     "A published detection benchmark and a penetration test"], { x: M + 0.3, y: 2.8, w: 5.8, h: 3.4, fontSize: 14.5, paraSpaceAfter: 6 });
   card(s, 7.2, 2.1, 5.53, 4.2);
   txt(s, "What we will show you", { x: 7.5, y: 2.3, w: 5, h: 0.4, fontSize: 17, bold: true, color: K.fg });
   bullets(s, ["3 design partners signed by month 6", `${Y("1").arr} ARR by month 12 (plan)`, "The benchmark, published",
-    `A team of ${Y("1").head} by month 12`, "The seed round prepared by month 12"], { x: 7.5, y: 2.8, w: 4.9, h: 3.4, fontSize: 14.5, paraSpaceAfter: 6 });
-  note(s, `Two tranches: ${A.tranche_close} at close and ${A.tranche_m7} when the month-7 milestones are met (S$600k and S$400k). The model books the full amount at close. Terms open.`, 6.45);
+    `A team of ${Y("1").head} by month 12`, `The seed process under way by month ${F.cash.start_seed_by}`], { x: 7.5, y: 2.8, w: 4.9, h: 3.4, fontSize: 14.5, paraSpaceAfter: 6 });
+  note(s, `Two tranches: ${A.tranche_close} (${A.tranche_close_sgd}) at close and ${A.tranche_m7} (${A.tranche_m7_sgd}) when the month-7 milestones are met. Priced at ${A.ask_pre} (${A.ask_pre_sgd}) pre-money. Terms open.`, 6.45);
 }
 
-// 20 Contact -----------------------------------------------------------------
+// 21 Contact -----------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "COVER" }); n++;
   s.addImage({ path: LOCKUP, x: M, y: 0.7, w: 2.9, h: 1.0875 });

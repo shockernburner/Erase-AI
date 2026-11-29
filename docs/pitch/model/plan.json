@@ -1,259 +1,268 @@
 {
- "generated": "2026-11-28",
+ "generated": "2026-11-29",
  "fx": 1.3,
  "base": {
   "years": {
    "1": {
-    "revenue_usd": 13115.44,
-    "arr_usd": 30867.94,
+    "revenue_usd": 13115.44429668,
+    "arr_usd": 30867.93849804,
     "arr_by_line_usd": {
-     "core": 29643.31,
-     "personal": 1224.63
+     "core": 29643.30794202,
+     "personal": 1224.63055602
     },
-    "seats": 352.9,
-    "accounts": 22.62,
+    "seats": 352.89652312,
+    "accounts": 22.61676813,
     "headcount": 7,
-    "opex_usd": 457350.65,
-    "burn_usd": 444235.21,
-    "funding_usd": 769230.77,
-    "cash_usd": 324995.56
+    "opex_usd": 508941.41925196,
+    "burn_usd": 495825.97495528,
+    "funding_usd": 884615.38461538,
+    "cash_usd": 388789.40966011
    },
    "2": {
-    "revenue_usd": 126746.48,
-    "arr_usd": 226792.96,
+    "revenue_usd": 126746.47771252,
+    "arr_usd": 226792.96059612,
     "arr_by_line_usd": {
-     "core": 219820.11,
-     "personal": 6972.85
+     "core": 219820.10725969,
+     "personal": 6972.85333643
     },
-    "seats": 2616.91,
-    "accounts": 91.49,
+    "seats": 2616.90603881,
+    "accounts": 91.49306224,
     "headcount": 13,
-    "opex_usd": 1232996.31,
-    "burn_usd": 1106249.83,
-    "funding_usd": 2307692.31,
-    "cash_usd": 1526438.04
+    "opex_usd": 1286650.71021731,
+    "burn_usd": 1159904.23250479,
+    "funding_usd": 2307692.30769231,
+    "cash_usd": 1536577.48484762
    },
    "3": {
-    "revenue_usd": 650051.45,
-    "arr_usd": 1055783.72,
+    "revenue_usd": 650051.45184177,
+    "arr_usd": 1055783.71561543,
     "arr_by_line_usd": {
-     "core": 1032576.2,
-     "personal": 23207.52
+     "core": 1032576.19625334,
+     "personal": 23207.51936209
     },
-    "seats": 12292.57,
-    "accounts": 232.13,
+    "seats": 12292.57376492,
+    "accounts": 232.12951214,
     "headcount": 20,
-    "opex_usd": 2186184.2,
-    "burn_usd": 1536132.74,
-    "funding_usd": 3846153.85,
-    "cash_usd": 3836459.14
+    "opex_usd": 2241984.77161781,
+    "burn_usd": 1591933.31977604,
+    "funding_usd": 3846153.84615385,
+    "cash_usd": 3790798.01122543
    },
    "4": {
-    "revenue_usd": 2170319.03,
-    "arr_usd": 3185709.0,
+    "revenue_usd": 2170319.03391118,
+    "arr_usd": 3185708.99777949,
     "arr_by_line_usd": {
-     "core": 3132867.72,
-     "personal": 52841.28
+     "core": 3132867.7210719,
+     "personal": 52841.27670759
     },
-    "seats": 37296.04,
-    "accounts": 437.9,
+    "seats": 37296.04429848,
+    "accounts": 437.90182113,
     "headcount": 27,
-    "opex_usd": 3454088.41,
-    "burn_usd": 1283769.38,
+    "opex_usd": 3512121.0122036,
+    "burn_usd": 1341801.97829242,
     "funding_usd": 0.0,
-    "cash_usd": 2552689.76
+    "cash_usd": 2448996.03293301
    },
    "5": {
-    "revenue_usd": 5388382.41,
-    "arr_usd": 7287017.4,
+    "revenue_usd": 5388382.4099943,
+    "arr_usd": 7287017.40126571,
     "arr_by_line_usd": {
-     "core": 7189122.36,
-     "personal": 97895.04
+     "core": 7189122.35727599,
+     "personal": 97895.04398972
     },
-    "seats": 85584.79,
-    "accounts": 664.33,
+    "seats": 85584.78996757,
+    "accounts": 664.33139556,
     "headcount": 32,
-    "opex_usd": 4731405.18,
-    "burn_usd": -656977.23,
+    "opex_usd": 4791759.08592812,
+    "burn_usd": -596623.32406617,
     "funding_usd": 0.0,
-    "cash_usd": 3209666.99
+    "cash_usd": 3045619.35699918
    }
   },
-  "min_cash_usd": 179635.35,
+  "min_cash_usd": 234486.79465175,
   "breakeven_month": 53
  },
  "plan": {
   "years": {
    "1": {
-    "revenue_usd": 20695.24,
-    "arr_usd": 49337.59,
+    "revenue_usd": 20695.23816633,
+    "arr_usd": 49337.59246905,
     "arr_by_line_usd": {
-     "core": 44464.96,
-     "personal": 1224.63,
+     "core": 44464.96191303,
+     "personal": 1224.63055602,
      "sector": 0.0,
      "rom": 0.0,
      "gateway": 0.0,
      "api": 3648.0
     },
-    "seats": 529.34,
-    "accounts": 33.93,
+    "seats": 529.34478468,
+    "accounts": 33.9251522,
     "headcount": 7,
-    "opex_usd": 457841.82,
-    "burn_usd": 437146.58,
-    "funding_usd": 769230.77,
-    "cash_usd": 332084.19
+    "opex_usd": 509432.58989472,
+    "burn_usd": 488737.35172839,
+    "funding_usd": 884615.38461538,
+    "cash_usd": 395878.032887
    },
    "2": {
-    "revenue_usd": 204694.02,
-    "arr_usd": 365426.31,
+    "revenue_usd": 204694.02012931,
+    "arr_usd": 365426.30683551,
     "arr_by_line_usd": {
-     "core": 329730.16,
-     "personal": 6972.85,
-     "sector": 14131.29,
+     "core": 329730.16088954,
+     "personal": 6972.85333643,
+     "sector": 14131.29260955,
      "rom": 0.0,
      "gateway": 0.0,
      "api": 14592.0
     },
-    "seats": 3925.36,
-    "accounts": 137.24,
+    "seats": 3925.35905821,
+    "accounts": 137.23959336,
     "headcount": 21,
-    "opex_usd": 1583954.7,
-    "burn_usd": 1379260.68,
+    "opex_usd": 1637609.0955813,
+    "burn_usd": 1432915.07545199,
     "funding_usd": 3500000.0,
-    "cash_usd": 2452823.51
+    "cash_usd": 2462962.95743501
    },
    "3": {
-    "revenue_usd": 1226656.22,
-    "arr_usd": 2024387.63,
+    "revenue_usd": 1226656.22205257,
+    "arr_usd": 2024387.63073713,
     "arr_by_line_usd": {
-     "core": 1548864.29,
-     "personal": 23207.52,
-     "sector": 119483.82,
+     "core": 1548864.29438,
+     "personal": 23207.51936209,
+     "sector": 119483.81699503,
      "rom": 300000.0,
      "gateway": 0.0,
      "api": 32832.0
     },
-    "seats": 18438.86,
-    "accounts": 348.19,
+    "seats": 18438.86064738,
+    "accounts": 348.1942682,
     "headcount": 45,
-    "opex_usd": 4434382.95,
-    "burn_usd": 3207726.73,
-    "funding_usd": 7000000.0,
-    "cash_usd": 6245096.78
+    "opex_usd": 4490183.52995824,
+    "burn_usd": 3263527.30790567,
+    "funding_usd": 8500000.0,
+    "cash_usd": 7699435.64952934
    },
    "4": {
-    "revenue_usd": 4858337.32,
-    "arr_usd": 7334147.32,
+    "revenue_usd": 4858337.31851865,
+    "arr_usd": 7334147.32026604,
     "arr_by_line_usd": {
-     "core": 4699301.58,
-     "personal": 52841.28,
-     "sector": 523636.46,
+     "core": 4699301.58160786,
+     "personal": 52841.27670759,
+     "sector": 523636.46195059,
      "rom": 1200000.0,
      "gateway": 800000.0,
      "api": 58368.0
     },
-    "seats": 55944.07,
-    "accounts": 656.85,
+    "seats": 55944.06644771,
+    "accounts": 656.85273169,
     "headcount": 68,
-    "opex_usd": 8492445.87,
-    "burn_usd": 3634108.55,
-    "funding_usd": 5000000.0,
-    "cash_usd": 7610988.23
+    "opex_usd": 8550478.46496001,
+    "burn_usd": 3692141.14644136,
+    "funding_usd": 0.0,
+    "cash_usd": 4007294.50308798
    },
    "5": {
-    "revenue_usd": 14455185.83,
-    "arr_usd": 20390331.11,
+    "revenue_usd": 14455185.82902116,
+    "arr_usd": 20390331.1102908,
     "arr_by_line_usd": {
-     "core": 10783683.54,
-     "personal": 97895.04,
-     "sector": 1617552.53,
+     "core": 10783683.53591398,
+     "personal": 97895.04398972,
+     "sector": 1617552.5303871,
      "rom": 4800000.0,
      "gateway": 3000000.0,
      "api": 91200.0
     },
-    "seats": 128377.18,
-    "accounts": 996.5,
+    "seats": 128377.18495136,
+    "accounts": 996.49709334,
     "headcount": 84,
-    "opex_usd": 12669972.92,
-    "burn_usd": -1785212.91,
+    "opex_usd": 12730326.82050211,
+    "burn_usd": -1724859.00851905,
     "funding_usd": 0.0,
-    "cash_usd": 9396201.14
+    "cash_usd": 5732153.51160702
    }
   },
   "rounds": [
    {
     "name": "Pre-seed",
     "month": 1,
-    "amount_usd": 769230.77,
-    "arr_at_round_usd": 2035.33,
-    "pre_low_usd": 1153846.15,
-    "pre_high_usd": 2307692.31,
-    "method": "Pre-revenue: priced at the ask (S$3.0M pre-money), the top of a S$1.5M to S$3.0M range",
-    "investors_own_mid": 0.25,
-    "esop_topup": 0,
-    "founder_after": 0.75,
+    "amount_usd": 884615.38461538,
+    "arr_at_round_usd": 2035.33333333,
+    "pre_usd": 2307692.30769231,
+    "post_usd": 3192307.69230769,
+    "effective_pre_usd": 2307692.30769231,
+    "price_per_share_usd": 0.23076923,
+    "investors_pct": 0.27710843,
+    "cap": {
+     "Founder": 0.72289157,
+     "Pre-seed": 0.27710843
+    },
+    "founder_after": 0.72289157,
+    "method": "Pre-revenue: priced at the ask (S$3.0M pre-money), two tranches",
     "modelled": true
    },
    {
     "name": "Seed",
     "month": 15,
     "amount_usd": 3500000.0,
-    "arr_at_round_usd": 113077.59,
-    "pre_low_usd": 5973032.04,
-    "pre_high_usd": 8959548.06,
-    "method": "Forward 12-month ARR x 8 to 12 (estimate)",
-    "investors_own_mid": 0.32,
-    "esop_topup": 0.1,
-    "founder_after": 0.46,
+    "arr_at_round_usd": 113077.58608317,
+    "pre_usd": 14000000.0,
+    "post_usd": 17500000.0,
+    "effective_pre_usd": 12250000.0,
+    "price_per_share_usd": 0.88554217,
+    "investors_pct": 0.2,
+    "cap": {
+     "Founder": 0.5060241,
+     "Pre-seed": 0.1939759,
+     "Option pool": 0.1,
+     "Seed": 0.2
+    },
+    "founder_after": 0.5060241,
+    "method": "Set pre-money (team and market); option pool inside the pre-money",
     "modelled": true
    },
    {
     "name": "Series A",
     "month": 30,
-    "amount_usd": 7000000.0,
-    "arr_at_round_usd": 1112303.86,
-    "pre_low_usd": 36513006.52,
-    "pre_high_usd": 54769509.78,
-    "method": "Forward 12-month ARR x 8 to 12 (estimate)",
-    "investors_own_mid": 0.13,
-    "esop_topup": 0.05,
-    "founder_after": 0.38,
-    "modelled": true
-   },
-   {
-    "name": "Series B",
-    "month": 48,
-    "amount_usd": 5000000.0,
-    "arr_at_round_usd": 7334147.32,
-    "pre_low_usd": 163122648.88,
-    "pre_high_usd": 244683973.32,
-    "method": "Forward 12-month ARR x 8 to 12 (estimate)",
-    "investors_own_mid": 0.02,
-    "esop_topup": 0.05,
-    "founder_after": 0.35,
+    "amount_usd": 8500000.0,
+    "arr_at_round_usd": 1112303.8634709,
+    "pre_usd": 33369115.90412709,
+    "post_usd": 41869115.90412709,
+    "effective_pre_usd": 31494246.66181315,
+    "price_per_share_usd": 1.59368477,
+    "investors_pct": 0.2030136,
+    "cap": {
+     "Founder": 0.38063492,
+     "Pre-seed": 0.14591005,
+     "Option pool": 0.12,
+     "Seed": 0.15044142,
+     "Series A": 0.2030136
+    },
+    "founder_after": 0.38063492,
+    "method": "Trailing ARR x 30; option pool inside the pre-money",
     "modelled": true
    }
   ],
-  "min_cash_usd": 181298.93,
+  "min_cash_usd": 236150.37195406,
   "breakeven_month": 53
  },
  "ipo": {
   "years": {
    "6": {
-    "arr_usd": 42169542.7,
-    "growth": 1.07
+    "arr_usd": 42169542.69878338,
+    "growth": 1.06811466
    },
    "7": {
-    "arr_usd": 69194686.77,
-    "growth": 0.64
+    "arr_usd": 69194686.76512739,
+    "growth": 0.6408688
    }
   },
   "note": "Extrapolation: growth slows to 60% of the previous year's rate each year. Not modelled bottom-up.",
   "pre_ipo": {
    "year": 6,
-   "pre_low_usd": 253017256.19,
-   "pre_high_usd": 421695426.99,
-   "method": "Year-6 ARR x 6 to 10 (illustrative estimate)"
+   "pre_low_usd": 253017256.19270027,
+   "pre_high_usd": 421695426.98783374,
+   "post_low_usd": 297667360.2267062,
+   "post_high_usd": 496112267.0445103,
+   "method": "Existing shares at year-6 ARR x 6 to 10; 15% new shares at the IPO (illustrative estimate)"
   },
   "checklist": [
    "Three years of audited financial statements",
@@ -317,41 +326,45 @@
   "round_months": [
    1,
    15,
-   30,
-   48
+   30
   ],
   "round_names": [
    "Pre-seed",
    "Seed",
-   "Series A",
-   "Series B"
+   "Series A"
   ],
-  "preseed_usd": 769230.77,
-  "preseed_pre_usd": [
-   1153846.15,
-   2307692.31
+  "preseed_usd": 884615.38461538,
+  "founder_salary_sgd": 11500,
+  "preseed_pre_usd": 2307692.30769231,
+  "preseed_tranches": [
+   [
+    1,
+    0.6
+   ],
+   [
+    7,
+    0.4
+   ]
   ],
-  "forward_arr_multiple": [
-   8,
-   12
-  ],
-  "esop_topup": {
+  "seed_pre_usd": 14000000,
+  "a_arr_multiple": 30,
+  "pool_post": {
    "Seed": 0.1,
-   "Series A": 0.05,
-   "Series B": 0.05
+   "Series A": 0.12
   },
+  "founder_shares": 10000000,
   "buffer_months": 9,
   "round_step": 500000
  },
  "before_fix": {
-  "arr_y5_usd": 7287017.4,
-  "min_cash_usd": 214098.49,
+  "arr_y5_usd": 7287017.40126571,
+  "min_cash_usd": 270070.92475491,
   "opex_by_year_usd": {
-   "1": 426217.48,
-   "2": 1207266.77,
-   "3": 2142803.02,
-   "4": 3387227.53,
-   "5": 4640890.29
+   "1": 476852.86220599,
+   "2": 1259927.56644405,
+   "3": 2197570.25633714,
+   "4": 3444185.4554306,
+   "5": 4700126.52778985
   }
  }
 }

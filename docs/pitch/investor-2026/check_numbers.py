@@ -18,7 +18,7 @@ VERSION = re.compile(r"\b\d+\.\d+\.\d+\b")
 CLOCK = re.compile(r"\b\d{1,2}:\d{2}\b")
 FORBIDDEN = [r"active pilots?", r"\bAI detection\b", r"\bVPN\b", r"\bno retention\b", r"\bfirst\b", r"\bonly\b",
              r"\$99\b", r"7-day trial", r"\bPhD\b", r"\bdoctora", r"\binstalls?\b", r"\busers\b",
-             r"IPO (?:in|by|within) (?:year )?[1-5]\b", r"\bguarantee", r"\bAI-powered\b"]
+             r"IPO (?:in|by|within) (?:year )?[1-5]\b", r"\bguarantee", r"\bAI-powered\b", r"\bgateway\b"]
 # S$ figures that restate the pre-seed ask; numbers in the address and contact lines.
 EXTRA = ["1.0M", "3.0M", "600k", "400k", "200", "8243", "0739", "049422", "202606980"]
 
@@ -77,6 +77,10 @@ def main():
             m = re.search(pat, text, re.I)
             if m and not text.startswith("http"):
                 problems.append(f"{where}: forbidden '{m.group(0)}'  <- {text[:90]!r}")
+    c = facts["check"]  # the deck's figures and the live model's must be the same numbers
+    for k in ("arr5", "raised", "founder"):
+        if abs(c["visual_" + k] - c["plan_" + k]) > abs(c["plan_" + k]) * 1e-6:
+            problems.append(f"visual and model disagree on {k}: {c['visual_' + k]} vs {c['plan_' + k]}")
     for p in sorted(set(problems)):
         print(p)
     print(f"{len(set(problems))} problems")

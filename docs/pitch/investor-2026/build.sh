@@ -4,6 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 python3 ../model/plan_model.py
+python3 ../visual/export_inputs.py
+node ../visual/test_engine.js > /dev/null
+node ../visual/dump_visual.js
+python3 ../visual/build_visual.py
 python3 facts.py
 node build_deck.js
 zip -dq ../EraseAI_Investor_Deck_2026.pptx '*/' || true   # folder entries upset some cloud viewers
