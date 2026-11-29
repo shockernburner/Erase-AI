@@ -1,0 +1,317 @@
+{
+ "rounds": [
+  {
+   "name": "Pre-seed",
+   "month": 1,
+   "amount": 884615.3846153846,
+   "arr": 2035.3333333333333,
+   "pre": 2307692.3076923075,
+   "effectivePre": 2307692.3076923075,
+   "post": 3192307.692307692,
+   "price": 0.23076923076923075,
+   "investorsPct": 0.27710843373493976,
+   "founder": 0.7228915662650602,
+   "cap": {
+    "Founder": 0.7228915662650602,
+    "Pre-seed": 0.27710843373493976
+   }
+  },
+  {
+   "name": "Seed",
+   "month": 15,
+   "amount": 3500000,
+   "arr": 113077.58608316795,
+   "pre": 14000000,
+   "effectivePre": 12250000,
+   "post": 17500000,
+   "price": 0.8855421686746988,
+   "investorsPct": 0.2,
+   "founder": 0.5060240963855421,
+   "cap": {
+    "Founder": 0.5060240963855421,
+    "Pre-seed": 0.19397590361445785,
+    "Option pool": 0.1,
+    "Seed": 0.2
+   }
+  },
+  {
+   "name": "Series A",
+   "month": 30,
+   "amount": 8500000,
+   "arr": 1112303.863470903,
+   "pre": 33369115.90412709,
+   "effectivePre": 31494246.661813155,
+   "post": 41869115.90412709,
+   "price": 1.5936847708387378,
+   "investorsPct": 0.20301360122968695,
+   "founder": 0.3806349230033889,
+   "cap": {
+    "Founder": 0.3806349230033889,
+    "Pre-seed": 0.14591005381796573,
+    "Option pool": 0.12000000000000001,
+    "Seed": 0.15044142194895846,
+    "Series A": 0.20301360122968695
+   }
+  }
+ ],
+ "exits": [
+  {
+   "label": "After Pre-seed",
+   "month": 1,
+   "arr": 2035.3333333333333,
+   "evLo": 12212,
+   "evHi": 20353.333333333332,
+   "founderLo": 0,
+   "founderHi": 0,
+   "prefTakenLo": true,
+   "prefTotal": 884615.3846153846,
+   "founderAtRound": 2307692.3076923075,
+   "founderPct": 0.7228915662650602,
+   "postMoney": 3192307.692307692
+  },
+  {
+   "label": "After Seed",
+   "month": 15,
+   "arr": 113077.58608316795,
+   "evLo": 678465.5164990077,
+   "evHi": 1130775.8608316795,
+   "founderLo": 0,
+   "founderHi": 0,
+   "prefTakenLo": true,
+   "prefTotal": 4384615.384615385,
+   "founderAtRound": 8855421.686746988,
+   "founderPct": 0.5060240963855421,
+   "postMoney": 17500000
+  },
+  {
+   "label": "After Series A",
+   "month": 30,
+   "arr": 1112303.863470903,
+   "evLo": 6673823.180825418,
+   "evHi": 11123038.634709029,
+   "founderLo": 0,
+   "founderHi": 0,
+   "prefTakenLo": true,
+   "prefTotal": 12884615.384615384,
+   "founderAtRound": 15936847.708387382,
+   "founderPct": 0.3806349230033889,
+   "postMoney": 41869115.90412709
+  },
+  {
+   "label": "End of year 5",
+   "month": 60,
+   "arr": 20390331.1102908,
+   "evLo": 122341986.6617448,
+   "evHi": 203903311.102908,
+   "founderLo": 46567632.673074864,
+   "founderHi": 77612721.12179142,
+   "prefTakenLo": false,
+   "prefTotal": 12884615.384615384,
+   "founderAtRound": null,
+   "founderPct": 0.3806349230033889,
+   "postMoney": null
+  }
+ ],
+ "ipo": {
+  "a6": 42169542.698783375,
+  "a7": 69194686.76512739,
+  "g6": 1.0681146603598226,
+  "mcapLo": 253017256.19270027,
+  "mcapHi": 421695426.98783374,
+  "postLo": 297667360.2267062,
+  "postHi": 496112267.0445103,
+  "founderPostIpo": 0.32353968455288057,
+  "founderValueLo": 96307203.8294372,
+  "founderValueHi": 160512006.3823953,
+  "listing": [
+   {
+    "venue": "SGX Mainboard, market value test (Rule 210(2)(c))",
+    "ok": true,
+    "okHi": true,
+    "detail": "S$387M to S$645M"
+   },
+   {
+    "venue": "SGX Catalist (sponsor-supervised)",
+    "ok": true,
+    "okHi": true,
+    "detail": "Open in principle"
+   },
+   {
+    "venue": "HKEX Chapter 18C, commercial company",
+    "ok": false,
+    "okHi": false,
+    "detail": "HK$2.32bn to HK$3.87bn"
+   },
+   {
+    "venue": "Nasdaq",
+    "ok": true,
+    "okHi": true,
+    "detail": "New shares about US$45M to US$74M"
+   }
+  ]
+ },
+ "unit": {
+  "1": {
+   "cac": 1708.2692307692307,
+   "newArrPer": 1260,
+   "payback": 32.93589812387563,
+   "gm": 0.4939665136211059,
+   "seatRetention": 0.9416228069143757,
+   "logoRetention": 0.834131968340877,
+   "topContract": 0
+  },
+  "2": {
+   "cac": 3797.481656804734,
+   "newArrPer": 2520,
+   "payback": 20.72918501833029,
+   "gm": 0.8723568229428168,
+   "seatRetention": 0.9416228069143757,
+   "logoRetention": 0.834131968340877,
+   "topContract": 0
+  },
+  "3": {
+   "cac": 5804.527120879122,
+   "newArrPer": 5040,
+   "payback": 14.941680179588815,
+   "gm": 0.9249497046282074,
+   "seatRetention": 0.9416228069143757,
+   "logoRetention": 0.834131968340877,
+   "topContract": 0
+  },
+  "4": {
+   "cac": 7472.061287832168,
+   "newArrPer": 8400,
+   "payback": 11.50113789394921,
+   "gm": 0.9281145367318389,
+   "seatRetention": 0.9416228069143757,
+   "logoRetention": 0.834131968340877,
+   "topContract": 0.06817425096144146
+  },
+  "5": {
+   "cac": 9784.341085647862,
+   "newArrPer": 13440,
+   "payback": 9.423341400383455,
+   "gm": 0.9270616923754688,
+   "seatRetention": 0.9416228069143757,
+   "logoRetention": 0.834131968340877,
+   "topContract": 0.024521426223807367
+  }
+ },
+ "useOfFunds": [
+  {
+   "name": "Pre-seed",
+   "from": 1,
+   "to": 14,
+   "raised": 884615.3846153846,
+   "revenue": 34399.16064048879,
+   "eng": 319194,
+   "sm": 102594.18461538461,
+   "ga": 246385.38461538462,
+   "infra": 14690.604071042133
+  },
+  {
+   "name": "Seed",
+   "from": 15,
+   "to": 29,
+   "raised": 3500000,
+   "revenue": 501890.0266651099,
+   "eng": 1348255.5839999998,
+   "sm": 899705.2652307693,
+   "ga": 725357.3095384617,
+   "infra": 53291.70449712989
+  },
+  {
+   "name": "Series A",
+   "from": 30,
+   "to": 60,
+   "raised": 8500000,
+   "revenue": 20229279.440582417,
+   "eng": 10218874.390732802,
+   "sm": 8680370.46837563,
+   "ga": 3722472.7590084937,
+   "infra": 1586838.846211279
+  }
+ ],
+ "totalRaised": 12884615.384615384,
+ "minCash": 236150.37195406217,
+ "minCashMonth": 14,
+ "minCashMonths": 2.5677476986126706,
+ "runOutWithoutSeed": 17,
+ "breakeven": 53,
+ "arr5": 20390331.1102908,
+ "founderPay": {
+  "monthlySgd": 11500,
+  "years": {
+   "1": 122076.92307692305,
+   "2": 126959.99999999997,
+   "3": 132038.4,
+   "4": 137319.936,
+   "5": 142812.73343999998
+  }
+ },
+ "payrollTotal": {
+  "1": 398519.2307692307,
+  "2": 1304100,
+  "3": 3615747.2,
+  "4": 6775942.784000003,
+  "5": 9559656.703999996
+ },
+ "scenarios": {
+  "half": {
+   "arr5": 14189713.07714026,
+   "raised": 16384615.384615384,
+   "founder": 0.28068421697575313,
+   "breakeven": 59,
+   "minCash": 235678.45130876155,
+   "minCashMonth": 14
+  },
+  "noRom": {
+   "arr5": 15590331.1102908,
+   "raised": 14884615.384615384,
+   "founder": 0.34482364192058806,
+   "breakeven": 57,
+   "minCash": 236150.37195406217,
+   "minCashMonth": 14
+  },
+  "noOrg": {
+   "arr5": 17390331.1102908,
+   "raised": 13884615.384615384,
+   "founder": 0.3701820645044264,
+   "breakeven": 55,
+   "minCash": 236150.37195406217,
+   "minCashMonth": 14
+  },
+  "seedLate": {
+   "arr5": 20390331.1102908,
+   "raised": 12884615.384615384,
+   "founder": 0.3806349230033889,
+   "breakeven": 53,
+   "minCash": -67189.3952767471,
+   "minCashMonth": 17
+  },
+  "base": {
+   "arr5": 7287017.401265707,
+   "raised": 6384615.384615384,
+   "founder": 0.44465840122657935,
+   "breakeven": 53,
+   "minCash": 234486.7946517481,
+   "minCashMonth": 14
+  },
+  "down": {
+   "arr5": 20390331.1102908,
+   "raised": 12884615.384615384,
+   "founder": 0.3272170468205373,
+   "breakeven": 53,
+   "minCash": 236150.37195406217,
+   "minCashMonth": 14
+  },
+  "slow": {
+   "arr5": 20390331.1102908,
+   "raised": 10384615.384615384,
+   "founder": 0.42480279601684867,
+   "breakeven": 51,
+   "minCash": 246543.29503098523,
+   "minCashMonth": 14
+  }
+ }
+}

@@ -4,10 +4,10 @@
    "arr": "US$49k",
    "revenue": "US$21k",
    "head": "7",
-   "opex": "US$458k",
-   "burn": "US$437k",
-   "funding": "US$769k",
-   "cash": "US$332k",
+   "opex": "US$509k",
+   "burn": "US$489k",
+   "funding": "US$885k",
+   "cash": "US$396k",
    "lines": {
     "core": "US$44k",
     "personal": "US$1k",
@@ -58,10 +58,10 @@
    "arr": "US$2.0M",
    "revenue": "US$1.2M",
    "head": "45",
-   "opex": "US$4.4M",
-   "burn": "US$3.2M",
-   "funding": "US$7.0M",
-   "cash": "US$6.2M",
+   "opex": "US$4.5M",
+   "burn": "US$3.3M",
+   "funding": "US$8.5M",
+   "cash": "US$7.7M",
    "lines": {
     "core": "US$1.5M",
     "personal": "US$23k",
@@ -85,10 +85,10 @@
    "arr": "US$7.3M",
    "revenue": "US$4.9M",
    "head": "68",
-   "opex": "US$8.5M",
-   "burn": "US$3.6M",
-   "funding": "US$5.0M",
-   "cash": "US$7.6M",
+   "opex": "US$8.6M",
+   "burn": "US$3.7M",
+   "funding": "–",
+   "cash": "US$4.0M",
    "lines": {
     "core": "US$4.7M",
     "personal": "US$53k",
@@ -113,9 +113,9 @@
    "revenue": "US$14.5M",
    "head": "84",
    "opex": "US$12.7M",
-   "burn": "−US$1.8M",
+   "burn": "−US$1.7M",
    "funding": "–",
-   "cash": "US$9.4M",
+   "cash": "US$5.7M",
    "lines": {
     "core": "US$10.8M",
     "personal": "US$98k",
@@ -141,9 +141,9 @@
    "arr": "US$31k",
    "revenue": "US$13k",
    "head": "7",
-   "burn": "US$444k",
-   "funding": "US$769k",
-   "cash": "US$325k",
+   "burn": "US$496k",
+   "funding": "US$885k",
+   "cash": "US$389k",
    "arr_raw": 30868,
    "head_raw": 7
   },
@@ -151,7 +151,7 @@
    "arr": "US$227k",
    "revenue": "US$127k",
    "head": "13",
-   "burn": "US$1.1M",
+   "burn": "US$1.2M",
    "funding": "US$2.3M",
    "cash": "US$1.5M",
    "arr_raw": 226793,
@@ -161,7 +161,7 @@
    "arr": "US$1.1M",
    "revenue": "US$650k",
    "head": "20",
-   "burn": "US$1.5M",
+   "burn": "US$1.6M",
    "funding": "US$3.8M",
    "cash": "US$3.8M",
    "arr_raw": 1055784,
@@ -173,7 +173,7 @@
    "head": "27",
    "burn": "US$1.3M",
    "funding": "–",
-   "cash": "US$2.6M",
+   "cash": "US$2.4M",
    "arr_raw": 3185709,
    "head_raw": 27
   },
@@ -181,9 +181,9 @@
    "arr": "US$7.3M",
    "revenue": "US$5.4M",
    "head": "32",
-   "burn": "−US$657k",
+   "burn": "−US$597k",
    "funding": "–",
-   "cash": "US$3.2M",
+   "cash": "US$3.0M",
    "arr_raw": 7287017,
    "head_raw": 32
   }
@@ -193,52 +193,59 @@
    "name": "Pre-seed",
    "month": "1",
    "arr_at": "–",
-   "amount": "about US$770k",
-   "pre": "US$1.2M to US$2.3M",
-   "method": "Pre-revenue: priced at the ask (S$3.0M pre-money), the top of a S$1.5M to S$3.0M range",
-   "founder": "75%",
-   "investors": "25%",
-   "esop": "–"
+   "amount": "about US$885k",
+   "pre": "US$2.3M",
+   "effective_pre": "US$2.3M",
+   "post": "US$3.2M",
+   "price": "US$0.231",
+   "method": "At the ask",
+   "investors": "27.7%",
+   "founder": "72.3%",
+   "post_arr": "–"
   },
   {
    "name": "Seed",
    "month": "15",
    "arr_at": "US$113k",
    "amount": "US$3.5M",
-   "pre": "US$6.0M to US$9.0M",
-   "method": "Forward 12-month ARR x 8 to 12 (estimate)",
-   "founder": "46%",
-   "investors": "32%",
-   "esop": "10%"
+   "pre": "US$14.0M",
+   "effective_pre": "US$12.2M",
+   "post": "US$17.5M",
+   "price": "US$0.886",
+   "method": "Set pre-money (team and market)",
+   "investors": "20.0%",
+   "founder": "50.6%",
+   "post_arr": "–"
   },
   {
    "name": "Series A",
    "month": "30",
    "arr_at": "US$1.1M",
-   "amount": "US$7.0M",
-   "pre": "US$36.5M to US$54.8M",
-   "method": "Forward 12-month ARR x 8 to 12 (estimate)",
-   "founder": "38%",
-   "investors": "13%",
-   "esop": "5%"
-  },
-  {
-   "name": "Series B",
-   "month": "48",
-   "arr_at": "US$7.3M",
-   "amount": "US$5.0M",
-   "pre": "US$163.1M to US$244.7M",
-   "method": "Forward 12-month ARR x 8 to 12 (estimate)",
-   "founder": "35%",
-   "investors": "2%",
-   "esop": "5%"
+   "amount": "US$8.5M",
+   "pre": "US$33.4M",
+   "effective_pre": "US$31.5M",
+   "post": "US$41.9M",
+   "price": "US$1.594",
+   "method": "Trailing ARR x 30",
+   "investors": "20.3%",
+   "founder": "38.1%",
+   "post_arr": "38x"
   }
  ],
  "ipo": {
   "y6": "US$42.2M",
   "y7": "US$69.2M",
-  "pre": "US$253.0M to US$421.7M",
-  "method": "Year-6 ARR x 6 to 10 (illustrative estimate)",
+  "g6": "106.8%",
+  "value": "US$253.0M to US$421.7M",
+  "post": "US$297.7M to US$496.1M",
+  "post_sgd": "S$387M to S$645M",
+  "sgx_ok": true,
+  "sgx_route": "S$300M",
+  "founder_after": "32.4%",
+  "founder_value": "US$96.3M to US$160.5M",
+  "post_short": "US$298–496M",
+  "founder_value_short": "US$96–161M",
+  "method": "Existing shares at year-6 ARR x 6 to 10; 15% new shares at the IPO (illustrative estimate)",
   "note": "Extrapolation: growth slows to 60% of the previous year's rate each year. Not modelled bottom-up.",
   "checklist": [
    "Three years of audited financial statements",
@@ -269,13 +276,20 @@
   "gw_y5_n": "6",
   "gw_y5_p": "US$500k",
   "api_subs": "400",
-  "buffer": "9",
-  "mult_lo": "8",
-  "mult_hi": "12",
   "fx": "1.30",
   "core_mult": "1.5",
-  "tranche_close": "US$462k",
-  "tranche_m7": "US$308k"
+  "a_mult": "30",
+  "seed_pre": "US$14.0M",
+  "pool_seed": "10%",
+  "pool_a": "12%",
+  "ask": "about US$885k",
+  "ask_sgd": "S$1.15M",
+  "ask_pre": "US$2.3M",
+  "ask_pre_sgd": "S$3.0M",
+  "tranche_close": "US$531k",
+  "tranche_m7": "US$354k",
+  "tranche_close_sgd": "S$690k",
+  "tranche_m7_sgd": "S$460k"
  },
  "sources": {
   "ibm_2026_breach_cost_global": {
@@ -440,16 +454,186 @@
    "short": "IDC"
   }
  },
- "y5_share_core": "53%",
- "y5_share_new": "46%",
+ "y5_share_core": "52.9%",
+ "y5_share_new": "46.2%",
  "y5_personal_api": "US$189k",
- "y5_share_pa": "1%",
- "base_raised": "US$6.9M",
+ "y5_share_pa": "0.9%",
+ "base_raised": "US$6.4M",
  "plan_vs_base_y5": "2.8x",
  "breakeven_plan": "53",
  "breakeven_base": "53",
- "min_cash_plan": "US$181k",
- "raised_total": "US$16.3M",
+ "min_cash_plan": "US$236k",
+ "raised_total": "US$12.9M",
+ "cap": [
+  {
+   "holder": "Founder",
+   "after": [
+    "72.3%",
+    "50.6%",
+    "38.1%"
+   ],
+   "ipo": "32.4%"
+  },
+  {
+   "holder": "Pre-seed",
+   "after": [
+    "27.7%",
+    "19.4%",
+    "14.6%"
+   ],
+   "ipo": "12.4%"
+  },
+  {
+   "holder": "Option pool",
+   "after": [
+    "",
+    "10.0%",
+    "12.0%"
+   ],
+   "ipo": "10.2%"
+  },
+  {
+   "holder": "Seed",
+   "after": [
+    "",
+    "20.0%",
+    "15.0%"
+   ],
+   "ipo": "12.8%"
+  },
+  {
+   "holder": "Series A",
+   "after": [
+    "",
+    "",
+    "20.3%"
+   ],
+   "ipo": "17.3%"
+  }
+ ],
+ "exits": [
+  {
+   "label": "After Pre-seed",
+   "month": "1",
+   "arr": "US$2k",
+   "round_price": "US$3.2M",
+   "founder_round": "US$2.3M",
+   "revenue_sale": "–",
+   "founder_revenue": "–",
+   "revenue_sale_short": "–",
+   "founder_revenue_short": "–",
+   "pref": "US$885k"
+  },
+  {
+   "label": "After Seed",
+   "month": "15",
+   "arr": "US$113k",
+   "round_price": "US$17.5M",
+   "founder_round": "US$8.9M",
+   "revenue_sale": "US$678k to US$1.1M",
+   "founder_revenue": "US$0 to US$0",
+   "revenue_sale_short": "US$678k–1.1M",
+   "founder_revenue_short": "US$0",
+   "pref": "US$4.4M"
+  },
+  {
+   "label": "After Series A",
+   "month": "30",
+   "arr": "US$1.1M",
+   "round_price": "US$41.9M",
+   "founder_round": "US$15.9M",
+   "revenue_sale": "US$6.7M to US$11.1M",
+   "founder_revenue": "US$0 to US$0",
+   "revenue_sale_short": "US$6.7–11.1M",
+   "founder_revenue_short": "US$0",
+   "pref": "US$12.9M"
+  },
+  {
+   "label": "End of year 5",
+   "month": "60",
+   "arr": "US$20.4M",
+   "round_price": "–",
+   "founder_round": "–",
+   "revenue_sale": "US$122.3M to US$203.9M",
+   "founder_revenue": "US$46.6M to US$77.6M",
+   "revenue_sale_short": "US$122–204M",
+   "founder_revenue_short": "US$47–78M",
+   "pref": "US$12.9M"
+  }
+ ],
+ "unit": {
+  "cac3": "US$6k",
+  "payback1": "33",
+  "payback3": "15",
+  "payback5": "9",
+  "gm5": "92.7%",
+  "seat_retention": "94.2%",
+  "logo_retention": "83.4%"
+ },
+ "cash": {
+  "min": "US$236k",
+  "min_month": "14",
+  "min_months_cost": "2.6",
+  "runout_without_seed": "16",
+  "start_seed_by": "10"
+ },
+ "scen": {
+  "half": {
+   "arr5": "US$14.2M",
+   "raised": "US$16.4M",
+   "founder": "28.1%",
+   "breakeven": "59"
+  },
+  "noRom": {
+   "arr5": "US$15.6M",
+   "raised": "US$14.9M",
+   "founder": "34.5%",
+   "breakeven": "57"
+  },
+  "noOrg": {
+   "arr5": "US$17.4M",
+   "raised": "US$13.9M",
+   "founder": "37.0%",
+   "breakeven": "55"
+  },
+  "seedLate": {
+   "arr5": "US$20.4M",
+   "raised": "US$12.9M",
+   "founder": "38.1%",
+   "breakeven": "53"
+  },
+  "base": {
+   "arr5": "US$7.3M",
+   "raised": "US$6.4M",
+   "founder": "44.5%",
+   "breakeven": "53"
+  },
+  "down": {
+   "arr5": "US$20.4M",
+   "raised": "US$12.9M",
+   "founder": "32.7%",
+   "breakeven": "53"
+  },
+  "slow": {
+   "arr5": "US$20.4M",
+   "raised": "US$10.4M",
+   "founder": "42.5%",
+   "breakeven": "51"
+  }
+ },
+ "founder_pay": {
+  "monthly_sgd": "S$11,500",
+  "y1": "US$122k",
+  "share_y1": "30.6%"
+ },
+ "check": {
+  "visual_arr5": 20390331.1102908,
+  "plan_arr5": 20390331.1102908,
+  "visual_raised": 12884615.384615384,
+  "plan_raised": 12884615.38461538,
+  "visual_founder": 0.3806349230033889,
+  "plan_founder": 0.38063492
+ },
  "hire_partner_sales": "20",
  "hire_integration": "24",
  "constants": [
@@ -460,14 +644,19 @@
   "5",
   "6",
   "7",
+  "8",
   "9",
   "10",
+  "11",
   "12",
+  "13",
   "14",
   "15",
+  "16",
   "17",
   "18",
   "20",
+  "24",
   "25",
   "30",
   "48",

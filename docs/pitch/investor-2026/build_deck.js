@@ -411,26 +411,57 @@ const A = F.assumptions;
 
 // 17 Rounds and IPO track -----------------------------------------------------
 {
-  const s = content("Funding path", "Four rounds over five years, then an IPO-ready track");
-  const head = { bold: true, color: K.cyan, fontSize: 12.5 };
+  const s = content("Funding path", "Three rounds to break-even, then an IPO-ready track");
+  const head = { bold: true, color: K.cyan, fontSize: 12 };
   const c = { color: K.body, fontSize: 12.5 };
   const rows = [[{ text: "Round", options: head }, { text: "Month", options: head }, { text: "Amount", options: head },
-    { text: "ARR at round", options: head }, { text: "Pre-money (estimate)", options: head }, { text: "Founder after", options: head }],
+    { text: "ARR then", options: head }, { text: "Pre-money", options: head }, { text: "Effective pre", options: head },
+    { text: "Investors buy", options: head }, { text: "Founder after", options: head }, { text: "How it is priced", options: head }],
   ...F.rounds.map((r) => [{ text: r.name, options: Object.assign({}, c, { bold: true, color: K.fg }) }, { text: r.month, options: c },
-    { text: r.amount, options: c }, { text: r.arr_at, options: c }, { text: r.pre, options: c }, { text: r.founder, options: c }])];
-  shapeTable(s, M, 2.05, [1.05, 0.75, 1.5, 1.05, 2.35, 1.0], rows, 0.42, 0.55);
-  txt(s, `Rounds are sized to leave about ${A.buffer} months of operating cost in the bank at close (${F.raised_total} in total). Pre-seed priced at the ask, the top of its range. Later rounds: forward 12-month plan ARR times ${A.mult_lo} to ${A.mult_hi}, so they rest on the plan being met. Founder stake uses the ask for the pre-seed and the mid-point of each range after, with option-pool top-ups of ${F.rounds[1].esop} at seed and ${F.rounds[2].esop} at Series A and B. Series B is modelled as a working-capital buffer, not a lead institutional round. All estimates by method, not market quotes.`,
-    { x: M, y: 4.55, w: 7.7, h: 1.9, fontSize: 11.5, color: K.mu });
-  card(s, 8.6, 2.05, 4.13, 4.4);
-  txt(s, "IPO-ready track, years 6 and 7", { x: 8.85, y: 2.25, w: 3.7, h: 0.4, fontSize: 15, bold: true, color: K.fg });
-  txt(s, [{ text: `Year 6: ${F.ipo.y6} ARR.  Year 7: ${F.ipo.y7}.`, options: { breakLine: true, bold: true, color: K.cyan } },
-    { text: "extrapolated, with growth slowing each year", options: {} }], { x: 8.85, y: 2.7, w: 3.7, h: 0.75, fontSize: 13 });
-  bullets(s, ["Three years of audited accounts", "An independent board and audit committee", "SOC 2 Type II and ISO 27001", "Growth and a path to profit at the scale growth boards expect"],
-    { x: 8.85, y: 3.55, w: 3.7, h: 2.0, fontSize: 12.5, paraSpaceAfter: 4 });
-  txt(s, `A pre-IPO round could price at ${F.ipo.pre} (year-6 ARR times 6 to 10, illustrative). No listing is planned inside five years.`, { x: 8.85, y: 5.45, w: 3.7, h: 0.95, fontSize: 11, color: K.mu });
+    { text: r.amount, options: c }, { text: r.arr_at, options: c }, { text: r.pre, options: c }, { text: r.effective_pre, options: c },
+    { text: r.investors, options: c }, { text: r.founder, options: c }, { text: r.method, options: c }])];
+  shapeTable(s, M, 2.0, [1.15, 0.75, 1.6, 1.05, 1.15, 1.25, 1.25, 1.25, 2.68], rows, 0.44, 0.5);
+  card(s, M, 4.0, 5.95, 2.6);
+  txt(s, "How the price is set", { x: M + 0.25, y: 4.15, w: 5.4, h: 0.4, fontSize: 15, bold: true, color: K.fg });
+  bullets(s, [`Each round funds the company to the next one plus three months of costs: ${F.raised_total} in total.`,
+    `Seed: a set pre-money of ${A.seed_pre}, priced on team and market. Needing more money means selling more.`,
+    `Series A: trailing ARR x ${A.a_mult}. Lower revenue means a lower price and more dilution.`,
+    `The option pool (${A.pool_seed}, then ${A.pool_a}) sits inside the pre-money, as investors require. All prices are estimates by method.`],
+    { x: M + 0.25, y: 4.6, w: 5.45, h: 1.95, fontSize: 12, paraSpaceAfter: 3 });
+  card(s, 6.78, 4.0, 5.95, 2.6);
+  txt(s, "IPO-ready track, years 6 and 7", { x: 7.03, y: 4.15, w: 5.4, h: 0.4, fontSize: 15, bold: true, color: K.fg });
+  txt(s, [{ text: `Year 6: ${F.ipo.y6} ARR. Year 7: ${F.ipo.y7} (extrapolated).`, options: { breakLine: true, bold: true, color: K.cyan } },
+    { text: `Market value after listing ${F.ipo.post} (${F.ipo.post_sgd}) at 6 to 10 times year-6 ARR, ${F.ipo.sgx_ok ? "clearing" : "near"} SGX's ${F.ipo.sgx_route} market-value route.`, options: {} }],
+    { x: 7.03, y: 4.6, w: 5.45, h: 0.95, fontSize: 12.5 });
+  txt(s, "Before listing: three years of audited accounts, an independent board, SOC 2 Type II and ISO 27001. No listing is planned inside five years.",
+    { x: 7.03, y: 5.6, w: 5.45, h: 0.9, fontSize: 11.5, color: K.mu });
 }
 
-// 18 Risks -------------------------------------------------------------------
+// 18 Ownership and exits ---------------------------------------------------------
+{
+  const s = content("Ownership and exits", "Who owns what, and what each exit pays");
+  const head = { bold: true, color: K.cyan, fontSize: 12 };
+  const c = { color: K.body, fontSize: 11.5 };
+  const capRows = [[{ text: "Holder", options: head }, ...F.rounds.map((r) => ({ text: "After " + r.name, options: head })), { text: "After IPO", options: head }],
+    ...F.cap.map((h) => [{ text: h.holder, options: Object.assign({}, c, { bold: h.holder === "Founder", color: h.holder === "Founder" ? K.cyan2 : K.body }) },
+      ...h.after.map((v) => ({ text: v, options: c })), { text: h.ipo, options: c }]),
+    [{ text: "IPO investors", options: c }, ...F.rounds.map(() => ({ text: "", options: c })), { text: "15.0%", options: c }]];
+  shapeTable(s, M, 2.0, [1.45, 1.05, 1.0, 1.15, 1.0], capRows, 0.38, 0.5);
+  txt(s, "Every round issues new shares, so each holder's percentage falls while the value of the shares rises with the price.",
+    { x: M, y: 4.95, w: 5.65, h: 0.6, fontSize: 11.5, color: K.mu });
+  const ex = F.exits.filter((e) => e.label !== "After Pre-seed");
+  const exRows = [[{ text: "If sold", options: head }, { text: "At the round price", options: head }, { text: "Founder gets", options: head },
+    { text: "On revenue (6-10x ARR)", options: head }, { text: "Founder gets", options: head }],
+    ...ex.map((e) => [{ text: e.label, options: Object.assign({}, c, { bold: true, color: K.fg }) },
+      { text: e.round_price, options: c }, { text: e.founder_round, options: c }, { text: e.revenue_sale_short, options: c }, { text: e.founder_revenue_short, options: c }]),
+    [{ text: "IPO, year 6", options: Object.assign({}, c, { bold: true, color: K.fg }) }, { text: F.ipo.post_short, options: c }, { text: F.ipo.founder_value_short, options: c },
+      { text: "", options: c }, { text: "", options: c }]];
+  shapeTable(s, 6.55, 2.0, [1.25, 1.25, 1.2, 1.35, 1.13], exRows, 0.52, 0.5);
+  txt(s, "Investors hold a standard 1x non-participating preference: in a sale they take their money back before anyone else, or convert to shares if that pays more. A revenue-based price soon after a round sits below the money invested, so an early sale makes sense near the round price, not below it.",
+    { x: 6.55, y: 4.7, w: 6.18, h: 1.2, fontSize: 11.5, color: K.mu });
+}
+
+// 19 Risks -------------------------------------------------------------------
 {
   const s = content("What could go wrong", "The honest list");
   const rows = [
@@ -452,22 +483,22 @@ const A = F.assumptions;
   s.addShape(pres.shapes.LINE, { x: M, y: top + rows.length * rh, w, h: 0, line: { color: K.line, width: 1 } });
 }
 
-// 19 The ask -----------------------------------------------------------------
+// 20 The ask -----------------------------------------------------------------
 {
-  const s = content("The ask", "About US$770k (S$1.0M) to build a company-grade control");
+  const s = content("The ask", `${A.ask[0].toUpperCase() + A.ask.slice(1)} (${A.ask_sgd}) to build a company-grade control`);
   card(s, M, 2.1, 6.4, 4.2);
-  txt(s, "What it buys (14 months)", { x: M + 0.3, y: 2.3, w: 5.8, h: 0.4, fontSize: 17, bold: true, color: K.cyan2 });
+  txt(s, `What it buys (to month ${F.cash.runout_without_seed})`, { x: M + 0.3, y: 2.3, w: 5.8, h: 0.4, fontSize: 17, bold: true, color: K.cyan2 });
   bullets(s, ["Central policy, single sign-on and SCIM, audit export and a SIEM hook", "A company switch that stores no message text",
     "Managed rollout proven on Google Workspace and Intune", "Singapore and Hong Kong identifiers extended (UEN, address formats)",
     "A published detection benchmark and a penetration test"], { x: M + 0.3, y: 2.8, w: 5.8, h: 3.4, fontSize: 14.5, paraSpaceAfter: 6 });
   card(s, 7.2, 2.1, 5.53, 4.2);
   txt(s, "What we will show you", { x: 7.5, y: 2.3, w: 5, h: 0.4, fontSize: 17, bold: true, color: K.fg });
   bullets(s, ["3 design partners signed by month 6", `${Y("1").arr} ARR by month 12 (plan)`, "The benchmark, published",
-    `A team of ${Y("1").head} by month 12`, "The seed round prepared by month 12"], { x: 7.5, y: 2.8, w: 4.9, h: 3.4, fontSize: 14.5, paraSpaceAfter: 6 });
-  note(s, `Two tranches: ${A.tranche_close} at close and ${A.tranche_m7} when the month-7 milestones are met (S$600k and S$400k). The model books the full amount at close. Terms open.`, 6.45);
+    `A team of ${Y("1").head} by month 12`, `The seed process under way by month ${F.cash.start_seed_by}`], { x: 7.5, y: 2.8, w: 4.9, h: 3.4, fontSize: 14.5, paraSpaceAfter: 6 });
+  note(s, `Two tranches: ${A.tranche_close} (${A.tranche_close_sgd}) at close and ${A.tranche_m7} (${A.tranche_m7_sgd}) when the month-7 milestones are met. Priced at ${A.ask_pre} (${A.ask_pre_sgd}) pre-money. Terms open.`, 6.45);
 }
 
-// 20 Contact -----------------------------------------------------------------
+// 21 Contact -----------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "COVER" }); n++;
   s.addImage({ path: LOCKUP, x: M, y: 0.7, w: 2.9, h: 1.0875 });

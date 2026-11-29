@@ -15,7 +15,11 @@ class TestModel(unittest.TestCase):
 
     def test_replica_matches_workbook(self):
         # With the workbook's own (shifted) references, the replica reproduces the saved results.
-        months = pm.replicate(self.inp, fixed=False)
+        # The workbook as originally saved: founder S$7,000/month and a S$1.0M pre-seed.
+        inp0 = dict(self.inp)
+        inp0["hires"] = [(n, m, 7000 if i == 0 else s) for i, (n, m, s) in enumerate(self.inp["hires"])]
+        inp0["rounds"] = [(self.inp["rounds"][0][0], 1, 1_000_000)] + list(self.inp["rounds"][1:])
+        months = pm.replicate(inp0, fixed=False)
         self.assertAlmostEqual(months[59]["arr"], 9_473_123, delta=9_473_123 * 0.001)
         low = min(m["cash"] for m in months)
         self.assertAlmostEqual(low, 278_328, delta=278_328 * 0.005)

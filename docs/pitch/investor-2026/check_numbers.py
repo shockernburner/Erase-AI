@@ -77,6 +77,10 @@ def main():
             m = re.search(pat, text, re.I)
             if m and not text.startswith("http"):
                 problems.append(f"{where}: forbidden '{m.group(0)}'  <- {text[:90]!r}")
+    c = facts["check"]  # the deck's figures and the live model's must be the same numbers
+    for k in ("arr5", "raised", "founder"):
+        if abs(c["visual_" + k] - c["plan_" + k]) > abs(c["plan_" + k]) * 1e-6:
+            problems.append(f"visual and model disagree on {k}: {c['visual_' + k]} vs {c['plan_' + k]}")
     for p in sorted(set(problems)):
         print(p)
     print(f"{len(set(problems))} problems")

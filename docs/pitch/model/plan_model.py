@@ -309,7 +309,8 @@ def ipo_track(plan):
         "years": {6: {"arr_usd": a6, "growth": g6}, 7: {"arr_usd": a7, "growth": g7}},
         "note": "Extrapolation: growth slows to 60% of the previous year's rate each year. Not modelled bottom-up.",
         "pre_ipo": {"year": 6, "pre_low_usd": a6 * 6, "pre_high_usd": a6 * 10,
-                    "method": "Year-6 ARR x 6 to 10 (illustrative estimate)"},
+                    "post_low_usd": a6 * 6 / 0.85, "post_high_usd": a6 * 10 / 0.85,
+                    "method": "Existing shares at year-6 ARR x 6 to 10; 15% new shares at the IPO (illustrative estimate)"},
         "checklist": [
             "Three years of audited financial statements",
             "An independent board with audit and risk committees",
@@ -324,6 +325,21 @@ def ipo_track(plan):
 BLUE = Font(color="0000FF")
 HEAD = Font(bold=True)
 FILL = PatternFill("solid", fgColor="DDEBF7")
+
+
+def payroll(inp, P=None):
+    """Payroll by role and year in US$ (salary x on-cost, rising each year), founder first."""
+    P = P or PLAN
+    inp = owner_inputs(inp, P)
+    roles = list(inp["hires"]) + list(P["extra_roles"])
+    out = []
+    for name, start, monthly in roles:
+        years = {}
+        for y in range(1, 6):
+            n = sum(1 for m in range((y - 1) * 12 + 1, y * 12 + 1) if m >= start)
+            years[y] = n * monthly * inp["load"] * (1 + inp["inflation"]) ** (y - 1) / P["fx"]
+        out.append({"role": name, "start": start, "monthly_sgd": monthly, "years": years})
+    return out
 
 
 def write_workbook(path, inp, base, plan, ipo):
@@ -345,70 +361,114 @@ def write_workbook(path, inp, base, plan, ipo):
                        f"SUMIF(Assumptions!$E$15:$E$16,A{r},Assumptions!$F$15:$F$16)+IF(A{r}>=12,"
                        f"Assumptions!$B$15/12,0)")
         ms[f"P{r}"] = f"=(N{r}+O{r})*(1+Assumptions!$B$12)"
-    for name in ("PlanAssumptions", "PlanAnnual", "PlanRounds", "IPOTrack"):
+    # Owner decisions (2026-11-29) written into the base-case inputs so the Excel formulas agree with the model.
+    h = wb["Hiring"]
+    h["C2"] = PLAN["founder_salary_sgd"]; h["C2"].font = BLUE
+    r = wb["Rounds"]
+    sgd = round(PLAN["preseed_usd"] * PLAN["fx"])
+    r["D5"] = sgd; r["D5"].font = BLUE
+    r["A5"] = (f"Pre-seed (two tranches: S${sgd * 0.6 / 1000:,.0f}k at close, S${sgd * 0.4 / 1000:,.0f}k on "
+               "milestones by month 7)")
+    r["A3"] = "Base case only. The investor plan (rounds, pricing, ownership) is on PlanRounds and CapTable."
+    for name in ("PlanAssumptions", "PlanAnnual", "PlanRounds", "CapTable", "Payroll", "IPOTrack"):
         if name in wb.sheetnames:
             del wb[name]
     # PlanAssumptions
     s = wb.create_sheet("PlanAssumptions")
-    s.append(["Plan case inputs (US$). Change PLAN in docs/pitch/model/plan_model.py and run it to refresh the Plan sheets."])
+    s.append(["Plan case inputs (US$ unless stated). Change PLAN in docs/pitch/model/plan_model.py and run it; "
+              "the interactive model (EraseAI_Investor_Model.html) uses the same inputs."])
     rows = [("USD to SGD", PLAN["fx"]), ("Core account curve multiplier (workbook upside)", PLAN["core_multiplier"]),
+            ("Founder salary, S$ per month (Employment Pass minimum at 45+ from 2027)", PLAN["founder_salary_sgd"]),
+            ("Pre-seed amount, US$ (S$1.15M)", PLAN["preseed_usd"]),
+            ("Pre-seed pre-money, US$ (S$3.0M)", PLAN["preseed_pre_usd"]),
+            ("Seed pre-money, US$ (set by team and market)", PLAN["seed_pre_usd"]),
+            ("Series A pre-money = trailing ARR x", PLAN["a_arr_multiple"]),
+            ("Option pool after seed, % of post-money (inside the pre-money)", PLAN["pool_post"]["Seed"]),
+            ("Option pool after Series A, % of post-money", PLAN["pool_post"]["Series A"]),
             ("Sector pack price, US$ per seat per month", PLAN["sector_price"]),
-            ("ROM / OEM fee, US$ per device per year", PLAN["rom_fee"]),
+            ("Phone software fee, US$ per device per year", PLAN["rom_fee"]),
             ("Organisation-wide firewall hosting, share of its revenue", PLAN["gateway_hosting"]),
             ("Developer API subscriptions by month 60", PLAN["api_subs_m60"]),
-            ("Developer API price, US$ per month", PLAN["api_price"]),
-            ("Cash buffer after each round, months of opex", PLAN["buffer_months"]),
-            ("Forward ARR multiple for round pricing, low", PLAN["forward_arr_multiple"][0]),
-            ("Forward ARR multiple for round pricing, high", PLAN["forward_arr_multiple"][1])]
+            ("Developer API price, US$ per month", PLAN["api_price"])]
     for k, val in rows:
         s.append([k, val]); s.cell(s.max_row, 2).font = BLUE
-    s.append([]); s.append(["Year", "Sector attach rate", "ROM devices", "Organisation-wide contracts", "US$ per contract", "Marketing x base"])
+    s.append([]); s.append(["Year", "Sector attach rate", "Phone devices", "Organisation-wide contracts", "US$ per contract", "Marketing x base"])
     for y in range(1, 6):
         n, p = PLAN["gateway"][y]
         s.append([y, PLAN["sector_attach"][y], PLAN["rom_devices"][y], n, p, PLAN["marketing_multiplier"][y]])
     s.append([]); s.append(["Extra roles for the engines", "Start month", "Base salary S$ / month"])
-    for r in PLAN["extra_roles"]:
-        s.append(list(r))
+    for row in PLAN["extra_roles"]:
+        s.append(list(row))
     # PlanAnnual
     s = wb.create_sheet("PlanAnnual")
     s.append(["US$", "Year 1", "Year 2", "Year 3", "Year 4", "Year 5"])
+
     def row(label, case, key, sub=None):
         vals = [(case["years"][y][key][sub] if sub else case["years"][y][key]) for y in range(1, 6)]
         s.append([label] + [round(v) for v in vals])
     s.append(["PLAN CASE"])
-    for lab, sub in (("ARR: core B2B seats", "core"), ("ARR: Personal", "personal"), ("ARR: sector packs", "sector"),
-                     ("ARR: phone software (ROM)", "rom"), ("ARR: organisation-wide firewall", "gateway"), ("ARR: Developer API", "api")):
+    for lab, sub in (("ARR: business seats", "core"), ("ARR: Personal", "personal"), ("ARR: sector packs", "sector"),
+                     ("ARR: phone software", "rom"), ("ARR: organisation-wide firewall", "gateway"), ("ARR: Developer API", "api")):
         row(lab, plan, "arr_by_line_usd", sub)
     for lab, key in (("Year-end ARR", "arr_usd"), ("Revenue in year", "revenue_usd"), ("Headcount (year end)", "headcount"),
                      ("Operating cost", "opex_usd"), ("Net burn", "burn_usd"), ("Funding in year", "funding_usd"),
                      ("Year-end cash", "cash_usd")):
         row(lab, plan, key)
-    s.append([]); s.append(["BASE CASE (workbook, fixed, in US$)"])
+    s.append([]); s.append(["BASE CASE (workbook inputs, fixed references, in US$)"])
     for lab, key in (("Year-end ARR", "arr_usd"), ("Revenue in year", "revenue_usd"), ("Headcount (year end)", "headcount"),
                      ("Operating cost", "opex_usd"), ("Net burn", "burn_usd"), ("Funding in year", "funding_usd"),
                      ("Year-end cash", "cash_usd")):
         row(lab, base, key)
     s.append([]); s.append(["Lowest cash, plan", round(plan["min_cash_usd"])]); s.append(["Lowest cash, base", round(base["min_cash_usd"])])
-    s.append(["Break-even month, plan", plan["breakeven_month"]]); s.append(["Break-even month, base", base["breakeven_month"]])
+    s.append(["Lasting break-even month, plan", plan["breakeven_month"]]); s.append(["Lasting break-even month, base", base["breakeven_month"]])
     # PlanRounds
     s = wb.create_sheet("PlanRounds")
-    s.append(["Round", "Month", "Amount US$", "Pre-money low US$", "Pre-money high US$", "Method",
-              "New investors own (mid)", "ESOP top-up", "Founder after"])
-    for r in plan["rounds"]:
-        s.append([r["name"], r["month"], round(r["amount_usd"]), round(r["pre_low_usd"]), round(r["pre_high_usd"]),
-                  r["method"], round(r["investors_own_mid"], 4), r["esop_topup"], round(r["founder_after"], 4)])
-    p = ipo["pre_ipo"]
-    s.append(["Pre-IPO (illustrative, not modelled)", "Year 6", "", round(p["pre_low_usd"]), round(p["pre_high_usd"]), p["method"]])
-    s.append(["Valuations are estimates from the stated method, not market quotes."])
+    s.append(["Round", "Month", "Amount US$", "ARR at round US$", "Pre-money US$", "Effective pre-money US$",
+              "Post-money US$", "Price per share US$", "New investors own", "Founder after", "How it is priced"])
+    for rd in plan["rounds"]:
+        s.append([rd["name"], rd["month"], round(rd["amount_usd"]), round(rd["arr_at_round_usd"]), round(rd["pre_usd"]),
+                  round(rd["effective_pre_usd"]), round(rd["post_usd"]), round(rd["price_per_share_usd"], 4),
+                  round(rd["investors_pct"], 4), round(rd["founder_after"], 4), rd["method"]])
+    s.append([]); s.append(["Each round funds the company to the next round plus three months of costs. The option pool is "
+                            "created inside the pre-money (market practice), so existing holders bear it. Valuations are "
+                            "estimates by method, not market quotes."])
+    # CapTable
+    s = wb.create_sheet("CapTable")
+    holders = []
+    for rd in plan["rounds"]:
+        for k in rd["cap"]:
+            if k not in holders:
+                holders.append(k)
+    s.append(["Holder"] + [f"After {rd['name']}" for rd in plan["rounds"]] + ["After IPO (15% new shares)"])
+    last = plan["rounds"][-1]["cap"]
+    for hname in holders:
+        s.append([hname] + [round(rd["cap"].get(hname, 0), 4) for rd in plan["rounds"]] + [round(last.get(hname, 0) * 0.85, 4)])
+    s.append(["IPO investors"] + ["" for _ in plan["rounds"]] + [0.15])
+    s.append([]); s.append([f"The founder starts with {PLAN['founder_shares']:,} shares and keeps them all; every round issues new shares."])
+    # Payroll
+    s = wb.create_sheet("Payroll")
+    s.append(["Role", "Start month", "Base salary S$ / month", "Year 1 US$", "Year 2 US$", "Year 3 US$", "Year 4 US$", "Year 5 US$"])
+    pr = payroll(inp)
+    for x in pr:
+        s.append([x["role"], x["start"], x["monthly_sgd"]] + [round(x["years"][y]) for y in range(1, 6)])
+    s.append(["Total payroll", "", ""] + [round(sum(x["years"][y] for x in pr)) for y in range(1, 6)])
+    s.append([]); s.append(["Cost = salary x 1.15 on-cost, rising 4% a year, from the start month. Contingency (8%) is added on top in the cost totals."])
     # IPOTrack
     s = wb.create_sheet("IPOTrack")
     s.append(["Year", "ARR US$ (extrapolated)", "Growth"])
     for y in (6, 7):
         s.append([y, round(ipo["years"][y]["arr_usd"]), round(ipo["years"][y]["growth"], 3)])
-    s.append([ipo["note"]]); s.append([]); s.append(["IPO-ready checklist (years 6-7)"])
+    s.append([ipo["note"]]); s.append([])
+    p = ipo["pre_ipo"]
+    s.append(["Existing shares at the IPO, US$ (year-6 ARR x 6 to 10)", round(p["pre_low_usd"]), round(p["pre_high_usd"])])
+    s.append(["Market value after the IPO (15% new shares), US$", round(p["post_low_usd"]), round(p["post_high_usd"])])
+    s.append(["Market value after the IPO, S$", round(p["post_low_usd"] * PLAN["fx"]), round(p["post_high_usd"] * PLAN["fx"])])
+    s.append(["SGX Mainboard market-value route (Rule 210(2)(c)) needs S$300M and some operating revenue",
+              "meets it" if p["post_low_usd"] * PLAN["fx"] >= 300e6 else "only at the high value"])
+    s.append([]); s.append(["IPO-ready checklist (years 6-7)"])
     for c in ipo["checklist"]:
         s.append([c])
-    for ws in (wb["PlanAnnual"], wb["PlanRounds"]):
+    for ws in (wb["PlanAnnual"], wb["PlanRounds"], wb["CapTable"], wb["Payroll"]):
         for c in ws[1]:
             c.font = HEAD; c.fill = FILL
     wb.calculation.fullCalcOnLoad = True  # openpyxl keeps no cached values; recalc on open
@@ -421,7 +481,7 @@ def _clean(obj):
     if isinstance(obj, (list, tuple)):
         return [_clean(v) for v in obj]
     if isinstance(obj, float):
-        return round(obj, 2)
+        return round(obj, 8)
     return obj
 
 
