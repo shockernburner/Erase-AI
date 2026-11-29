@@ -174,6 +174,7 @@ const CTL = [
   ]],
   ["Team and costs", false, [
     ["hiring", "Hiring plan", "sel", [["plan", "Plan (84 people by year 5)"], ["base", "Base case roles only (32)"]]],
+    ["founderSalary", "Founder salary (S$ per month)", 0, 20000, 500, (v) => "S$" + int(v)],
     ["hiringDelay", "Delay engine hires by", 0, 18, 1, (v) => v + " months"],
     ["load", "Salary on-cost (CPF, benefits)", 1, 1.4, 0.01, (v) => "x" + v.toFixed(2)],
     ["inflation", "Salary rise per year", 0, 0.1, 0.005, (v) => pct(v, 1)],
@@ -439,8 +440,23 @@ function vTeam() {
   const by = st.map(([a, b, n]) => [n, all.filter((h) => h[1] >= a && h[1] <= b)]);
   const hc = bars(Y.map((y) => "Year " + y), [{ name: "People", color: "#0dccf2", values: Y.map((y) => r.years[y].head) }], { fmt: (v) => Math.round(v), labels: (v) => Math.round(v), h: 200, aria: "Headcount" });
   return `<div class="grid2"><div class="card"><h2>People at year end</h2>${hc}</div><div class="card"><h2>People cost per year</h2>${bars(Y.map((y) => "Year " + y), [{ name: "People", color: "#a78bfa", values: Y.map((y) => r.years[y].people) }], { fmt: (v) => usd(v, 0), labels: (v) => usd(v), h: 200, aria: "People cost" })}<div class="note">Salaries x ${p.load.toFixed(2)} on-cost, rising ${pct(p.inflation)} a year.</div></div></div>
+  ${payrollCard()}
   <div class="card"><h2>Hiring plan by round</h2><div class="sub">${all.length} roles by month 60. Engine roles (marked) can be delayed with the control on the left.</div>
   ${by.map(([n, hs]) => `<h3 style="font-size:14px;margin:12px 0 4px">${n}: ${hs.length} hires</h3><div class="tw"><table><thead><tr><th>Role</th><th class="n">Starts</th><th class="n">Monthly salary (S$)</th></tr></thead><tbody>${hs.map((h) => `<tr><td>${esc(h[0])}${h[3] ? ' <span class="pill mid">engine</span>' : ""}</td><td class="n">Month ${h[1]}</td><td class="n">${int(h[2])}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
+}
+
+function payrollCard() {
+  const pr = E.payroll(INPUTS, P), r = R, f = pr[0];
+  const tot = Y.map((y) => pr.reduce((a, x) => a + x.years[y], 0));
+  const others = pr.slice(1);
+  const row = (x, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${esc(x.name)}${x.engine ? ' <span class="pill mid">engine</span>' : ""}</td><td class="n">Month ${x.start}</td><td class="n">S$${int(x.monthlySgd)}</td>${Y.map((y) => `<td class="n">${x.years[y] ? usd(x.years[y]) : "–"}</td>`).join("")}</tr>`;
+  return `<div class="card"><h2>Payroll: who is paid what, and from when</h2><div class="sub">Base salary per month in S$, then the yearly cost in US$ including ${pct(r.p.load - 1, 0)} on-cost (CPF and benefits) and a ${pct(r.p.inflation, 1)} rise each year. The founder is paid from month 1; every other role from its start month. Contingency of ${pct(r.p.contingency, 0)} is added on top in Spending.</div>
+  <div class="tw"><table><thead><tr><th>Role</th><th class="n">Starts</th><th class="n">Base / month</th>${Y.map((y) => `<th class="n">Year ${y}</th>`).join("")}</tr></thead><tbody>
+  ${row(f, "hl")}
+  <tr class="tot"><td>Everyone else (${others.length} roles)</td><td></td><td></td>${Y.map((y) => `<td class="n">${usd(tot[y - 1] - f.years[y])}</td>`).join("")}</tr>
+  ${others.map((x) => row(x)).join("")}
+  <tr class="tot"><td>Total payroll</td><td></td><td></td>${Y.map((y, i) => `<td class="n">${usd(tot[i])}</td>`).join("")}</tr></tbody></table></div>
+  <p class="note">Founder pay is ${pct(f.years[1] / tot[0], 0)} of payroll in year 1 and ${pct(f.years[5] / tot[4], 1)} in year 5. Change it with "Founder salary" under Team and costs.</p></div>`;
 }
 
 function vSpend() {

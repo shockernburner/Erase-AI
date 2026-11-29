@@ -17,7 +17,7 @@
       romOn: true, romFee: P.rom_fee, romDevicesY5: P.rom_devices["5"], romStartYear: 3,
       orgOn: true, orgContractsY5: P.gateway["5"][0], orgPriceY5: P.gateway["5"][1], orgStartYear: 4, orgHosting: P.gateway_hosting,
       apiOn: true, apiSubs: P.api_subs_m60, apiPrice: P.api_price,
-      hiring: "plan", hiringDelay: 0, load: w.load, inflation: w.inflation, marketingMult: P.marketing_multiplier["3"],
+      hiring: "plan", hiringDelay: 0, founderSalary: w.hires[0][2], load: w.load, inflation: w.inflation, marketingMult: P.marketing_multiplier["3"],
       cloud: INPUTS.cost_terms.cloud, contingency: INPUTS.cost_terms.contingency,
       preseedAmount: P.preseed_usd, preseedPre: P.preseed_pre_usd, preseedSafe: false, safeCap: null, tranche2Missed: false,
       seedMonth: P.round_months[1], seedPre: P.seed_pre_usd, seedPool: P.pool_post.Seed,
@@ -62,7 +62,8 @@
     const gwK = (p.orgContractsY5 / P.gateway["5"][0]) * (p.orgPriceY5 / P.gateway["5"][1]);
     const gw = p.orgOn ? curve(gwBase, p.orgStartYear - 4, gwK) : ZERO;
     const extra = P.extra_roles.map((r) => [r[0], r[1] + p.hiringDelay, r[2]]);
-    const hires = p.hiring === "base" ? w.hires : w.hires.concat(extra);
+    const baseHires = w.hires.map((h, i) => (i === 0 ? [h[0], h[1], p.founderSalary] : h));
+    const hires = p.hiring === "base" ? baseHires : baseHires.concat(extra);
     const salesK = p.salesScale ? p.coreMult / P.core_multiplier : 1;  // marketing follows the growth asked of it
     const out = [];
     let acc = 0, seats = 0, pers = 0, cash = 0;
@@ -350,7 +351,24 @@
     return { base, rows: tests.map(([label, lo, hi]) => ({ label, lo: run(INPUTS, { ...p, ...lo }), hi: run(INPUTS, { ...p, ...hi }) })) };
   }
 
-  const api = { defaults, months, capTable, waterfall, run, solveGrowth, sensitivity, curve, clampRounds, lastingBreakeven };
+  // payroll by role and year (US$, including on-cost and yearly rises), founder first
+  function payroll(INPUTS, p0) {
+    const p = clampRounds(p0), w = INPUTS.workbook;
+    const extra = INPUTS.plan.extra_roles.map((r) => [r[0], r[1] + p.hiringDelay, r[2], true]);
+    const base = w.hires.map((h, i) => [h[0], h[1], i === 0 ? p.founderSalary : h[2], false]);
+    const roles = (p.hiring === "base" ? base : base.concat(extra)).filter((h) => h[1] <= 60);
+    return roles.map(([name, start, monthly, engine]) => {
+      const years = {};
+      for (let y = 1; y <= 5; y++) {
+        let t = 0;
+        for (let m = (y - 1) * 12 + 1; m <= y * 12; m++) if (m >= start) t += monthly * p.load * Math.pow(1 + p.inflation, y - 1);
+        years[y] = t / p.fx;
+      }
+      return { name, start, monthlySgd: monthly, engine, years };
+    });
+  }
+
+  const api = { payroll, defaults, months, capTable, waterfall, run, solveGrowth, sensitivity, curve, clampRounds, lastingBreakeven };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.EraseEngine = api;
 })(typeof window !== "undefined" ? window : this);
