@@ -23,11 +23,12 @@ def jsonable(o):
 
 
 def main():
-    inp = pm.read_inputs(pm.WORKBOOK)
+    inp = pm.owner_inputs(pm.read_inputs(pm.WORKBOOK))
     terms = pm.cost_terms(inp, fixed=True)
     inputs = {"workbook": jsonable(inp), "cost_terms": terms, "plan": jsonable(pm.PLAN)}
     json.dump(inputs, open(os.path.join(HERE, "model_inputs.json"), "w"), indent=1)
-    plan, base = pm.plan_case(inp, pm.PLAN), pm.base_case(inp)
+    raw = pm.read_inputs(pm.WORKBOOK)
+    plan, base = pm.plan_case(raw, pm.PLAN), pm.base_case(raw)
     ref = {"plan": {"years": jsonable(plan["years"]), "rounds": jsonable(plan["rounds"]),
                     "min_cash_usd": plan["min_cash_usd"], "breakeven_month": plan["breakeven_month"],
                     "cash_by_month_usd": [m["cash"] / 1.3 for m in plan["months"]]},

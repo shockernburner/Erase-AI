@@ -182,7 +182,7 @@ const CTL = [
     ["contingency", "Contingency on costs", 0, 0.2, 0.01, (v) => pct(v, 0)],
   ]],
   ["Rounds and ownership", true, [
-    ["preseedAmount", "Pre-seed amount", 300e3, 2e6, 10e3, (v) => usd(v)],
+    ["preseedAmount", "Pre-seed amount", 300e3, 2e6, 10e3, (v) => usd(v) + " (S$" + (v * 1.3 / 1e6).toFixed(2) + "M)"],
     ["preseedPre", "Pre-seed pre-money", 1e6, 8e6, 50e3, (v) => usd(v)],
     ["tranche2Missed", "Second pre-seed tranche (month 7) not paid", "tog"],
     ["preseedSafe", "Pre-seed as a post-money SAFE (converts at seed)", "tog"],
@@ -256,7 +256,7 @@ const SCENARIOS = [
   ["base", "Base case only", { coreMult: 1, sectorOn: false, romOn: false, orgOn: false, apiOn: false, hiring: "base", marketingMult: 1, salesScale: false }, "Business seats and Personal only, the original 32-person plan."],
   ["half", "Growth at half", { coreMult: 0.75 }, "New business accounts at half the plan's pace: lower ARR, so a lower Series A price and more dilution."],
   ["seedLate", "Seed three months late", { seedMonth: 18 }, "The seed closes in month 18 instead of month 15."],
-  ["tranche", "Second tranche missed", { tranche2Missed: true }, "The month-7 pre-seed tranche (S$400k) is not paid."],
+  ["tranche", "Second tranche missed", { tranche2Missed: true }, "The month-7 pre-seed tranche (40% of the pre-seed) is not paid."],
   ["romLate", "Phone deals a year late", { romStartYear: 4 }, "Phone software pilot moves from year 3 to year 4."],
   ["noRom", "No phone deals", { romOn: false }, "No phone maker or carrier signs."],
   ["noOrg", "No organisation-wide contracts", { orgOn: false }, "No organisation or carrier buys the organisation-wide firewall."],

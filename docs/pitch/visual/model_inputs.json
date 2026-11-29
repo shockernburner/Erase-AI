@@ -64,7 +64,7 @@
    [
     "Founder / CEO",
     1,
-    7000
+    11500
    ],
    [
     "Detection & browser engineer",
@@ -226,7 +226,7 @@
    [
     "Pre-seed (two tranches: S$600k at close, S$400k on milestones by month 7)",
     1,
-    1000000
+    1150000.0
    ],
    [
     "Seed",
@@ -569,7 +569,8 @@
    "Seed",
    "Series A"
   ],
-  "preseed_usd": 769230.7692307692,
+  "preseed_usd": 884615.3846153846,
+  "founder_salary_sgd": 11500,
   "preseed_pre_usd": 2307692.3076923075,
   "preseed_tranches": [
    [

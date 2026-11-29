@@ -43,7 +43,8 @@ PLAN = {
     ),
     "round_months": (1, 15, 30),
     "round_names": ("Pre-seed", "Seed", "Series A"),
-    "preseed_usd": 1_000_000 / 1.30,              # S$1.0M ask
+    "preseed_usd": 1_150_000 / 1.30,              # S$1.15M ask (owner, 2026-11-29)
+    "founder_salary_sgd": 11_500,                  # founder pay: Employment Pass minimum at 45+ from 1 Jan 2027 (owner, 2026-11-29)
     "preseed_pre_usd": 3_000_000 / 1.30,          # S$3.0M pre-money ask
     "preseed_tranches": ((1, 0.6), (7, 0.4)),      # S$600k at close, S$400k on month-7 milestones
     "seed_pre_usd": 14_000_000,                    # seed priced on team and market: a set pre-money (sells ~20% of US$3.5M)
@@ -153,7 +154,19 @@ def _years(months, fx):
     return out
 
 
+def owner_inputs(inp, P=None):
+    """The owner's decisions applied on top of the workbook: founder salary and pre-seed amount (both cases)."""
+    P = P or PLAN
+    out = dict(inp)
+    out["hires"] = [(n, m, P["founder_salary_sgd"] if i == 0 else s) for i, (n, m, s) in enumerate(inp["hires"])]
+    rounds = list(inp["rounds"])
+    rounds[0] = (rounds[0][0], rounds[0][1], P["preseed_usd"] * P["fx"])
+    out["rounds"] = rounds
+    return out
+
+
 def base_case(inp):
+    inp = owner_inputs(inp)
     months = replicate(inp, fixed=True)
     return {"months": months, "years": _years(months, inp["fx"]),
             "min_cash_usd": min(m["cash"] for m in months) / inp["fx"],
@@ -206,6 +219,7 @@ def _pct(shares):
 
 # ---------------------------------------------------------------- plan case
 def plan_case(inp, P):
+    inp = owner_inputs(inp, P)
     fx = P["fx"]
 
     def extra_rev(m, y, seats):  # S$ per month

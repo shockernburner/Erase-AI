@@ -46,7 +46,7 @@ class TestModel(unittest.TestCase):
 
     def test_base_and_plan_like_for_like(self):
         base = pm.base_case(self.inp)
-        fixed = pm.replicate(self.inp, fixed=True)
+        fixed = pm.replicate(pm.owner_inputs(self.inp), fixed=True)
         arr5 = fixed[59]["arr"] / FX
         self.assertAlmostEqual(base["years"][5]["arr_usd"], arr5, delta=1)
         plan = pm.plan_case(self.inp, pm.PLAN)
@@ -75,7 +75,8 @@ class TestCapTable(unittest.TestCase):
         plan = pm.plan_case(self.__class__.inp, pm.PLAN)
         r = {x["name"]: x for x in plan["rounds"]}
         self.assertEqual(list(r), ["Pre-seed", "Seed", "Series A"])
-        self.assertAlmostEqual(r["Pre-seed"]["investors_pct"], 0.25, places=6)
+        a = pm.PLAN["preseed_usd"]
+        self.assertAlmostEqual(r["Pre-seed"]["investors_pct"], a / (a + pm.PLAN["preseed_pre_usd"]), places=6)
         self.assertAlmostEqual(r["Seed"]["pre_usd"], 14_000_000, delta=1)
         self.assertAlmostEqual(r["Seed"]["cap"]["Option pool"], 0.10, places=6)
         self.assertAlmostEqual(r["Series A"]["pre_usd"], r["Series A"]["arr_at_round_usd"] * 30, delta=1)
@@ -84,8 +85,9 @@ class TestCapTable(unittest.TestCase):
         f = r["Seed"]["founder_after"] / 0.90 * (1 - d - 0.12)
         self.assertAlmostEqual(r["Series A"]["founder_after"], f, places=6)
         months = plan["months"]
-        self.assertAlmostEqual(months[0]["funding"] / 1.3, 0.6 * 1_000_000 / 1.3, delta=1)
-        self.assertAlmostEqual(months[6]["funding"] / 1.3, 0.4 * 1_000_000 / 1.3, delta=1)
+        self.assertAlmostEqual(months[0]["funding"] / 1.3, 0.6 * pm.PLAN["preseed_usd"], delta=1)
+        self.assertAlmostEqual(months[6]["funding"] / 1.3, 0.4 * pm.PLAN["preseed_usd"], delta=1)
+        self.assertEqual(pm.owner_inputs(self.__class__.inp)["hires"][0][2], 11_500)
         be = plan["breakeven_month"]
         self.assertTrue(all(m["burn"] <= 0 for m in months[be - 1:]))
 
