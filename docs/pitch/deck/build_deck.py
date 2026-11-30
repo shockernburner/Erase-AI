@@ -85,7 +85,7 @@ slide("risks", kicker="What could go wrong", title="The honest list.",
         ("AI sites change their pages.","Tests against real hosts and fast updates. A store once rejected a build for code readability; we fixed it and added a test.")])
 
 slide("contact", kicker="Let us talk", title="Firdous Mahmood, founder.",
-  lines=["director@vantward.com   ·   +65 8243 0739","https://eraseai.ai","Vantward Solutions Pte. Ltd.  ·  Reg. No. 202606980C","68 Circular Road #02-01, Singapore 049422"])
+  lines=["founder@eraseai.ai   ·   +65 8243 0739","https://eraseai.ai","Vantward Solutions Pte. Ltd.  ·  Reg. No. 202606980C","68 Circular Road #02-01, Singapore 049422"])
 
 CSS="""
 @page{size:1920px 1080px;margin:0}

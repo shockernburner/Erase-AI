@@ -148,6 +148,15 @@ terrifying, must watch, viral, "watch till the end".
 
 ## Before you publish
 
+**Version 2 voice (2026-11-30).** Viewer feedback on r/cybersecurity said the voice changes between lines felt
+unnatural. Cause: each line was a separate ElevenLabs request with heavy emotion tags, so every line was a fresh
+performance. v2 generates the whole narration as one continuous take (`build/voice_take.mjs`, light directions in
+`build/lines-take.json`: whispering at the start and end, soft and sad between) and cuts it into the 12 lines from
+ElevenLabs' character timestamps. Each line keeps its original start time (`build/fit_take.mjs`; line 7 plays at 1.066x
+to fit), so the picture is byte-identical to v1 and only the audio and caption end times changed. v1 files are kept as
+`files/*-v1.mp4` and `files/*-v1.srt`. Same words, same voice (Zelda, eleven_v3).
+
+
 1. Watch both videos once with headphones. Dot's voice is ElevenLabs "Zelda - Sad and Sobbing" on the v3 model, with
    emotion directions (whispering, voice breaking, sobbing) in `build/lines-performance.json`; the spoken words are
    checked against the approved script, and every line was transcribed back and matched word for word. I cannot hear
@@ -177,6 +186,17 @@ node compose.mjs timeline-film.json /tmp/film-video.mp4 ../audio/voice-zelda ../
 node compose.mjs timeline-short.json /tmp/short-video.mp4 ../audio/voice-zelda ../audio/music.mp3 ../files/dot-short-1080x1920.mp4
 node thumbs.mjs ../files
 node --test timeline.test.mjs
+```
+
+Version 2 voice (one continuous take, placed on the v1 timeline; v1 videos are the video input):
+
+```
+node voice_take.mjs wcIrsZmi758yTtAxuW4l ../audio/voice-take
+node fit_take.mjs ../audio/voice-take ../audio/voice-take-fit timeline-film.json timeline-short.json
+node compose.mjs timeline-film-take.json ../files/dot-film-1920x1080-v1.mp4 ../audio/voice-take-fit ../audio/music.mp3 ../files/dot-film-1920x1080.mp4
+node compose.mjs timeline-short-take.json ../files/dot-short-1080x1920-v1.mp4 ../audio/voice-take-fit ../audio/music.mp3 ../files/dot-short-1080x1920.mp4
+node captions.mjs timeline-film-take.json ../files/dot-film.en.srt
+node captions.mjs timeline-short-take.json ../files/dot-short.en.srt
 ```
 
 ## LinkedIn post (from the founder's own profile)

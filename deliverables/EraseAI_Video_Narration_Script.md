@@ -2,7 +2,7 @@
 
 **For:** Investor meetings · landing animation (~85s) · English pitch animation (~30s)  
 **Company:** Vantward Solutions Pte Ltd · Singapore · eraseai.ai  
-**Founder:** Firdous Mahmood · director@vantward.com
+**Founder:** Firdous Mahmood · founder@eraseai.ai
 
 ---
 

@@ -32,7 +32,7 @@ export default function ClosingSlide() {
           <span className="text-line">·</span>
           <span className="text-accent">eraseai.ai</span>
           <span className="text-line">·</span>
-          <span className="text-accent">director@vantward.com</span>
+          <span className="text-accent">founder@eraseai.ai</span>
         </div>
       </div>
     </div>

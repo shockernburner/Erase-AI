@@ -1,7 +1,7 @@
 # EraseAI — Enterprise Deployment Guide (full HOW TO)
 
 **For:** IT / CISO conversations · investor “how does Enterprise work?” · WiFi / central-server questions  
-**Company:** Vantward Solutions Pte Ltd · eraseai.ai · director@vantward.com
+**Company:** Vantward Solutions Pte Ltd · eraseai.ai · founder@eraseai.ai
 
 ---
 

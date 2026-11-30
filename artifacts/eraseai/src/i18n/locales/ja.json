@@ -113,7 +113,7 @@
     "pricingProF2": "API：月10,000リクエスト",
     "pricingProF3": "組織のアプリにチェック機能を組み込み",
     "pricingEntF1": "チーム/ファミリーのすべての機能を規模を問わず",
-    "pricingEntF2": "コンプライアンスレポートとプライベート環境",
+    "pricingEntF2": "コンプライアンスレポートとご要望に応じたカスタム導入",
     "pricingEntF3": "専任サポートとSLA",
     "pricingCtaFree": "無料で始める",
     "pricingCtaPersonal": "今すぐ保護を開始",
@@ -124,7 +124,7 @@
     "contactWhatsapp": "WhatsApp",
     "contactEmail": "メール",
     "contactWhatsappNumber": "+65 8243 0739",
-    "contactEmailAddress": "director@vantward.com",
+    "contactEmailAddress": "founder@eraseai.ai",
     "finalTagline": "AIに忘れさせる。AIを公平にする。AIをあなたのものにする。",
     "skip": "スキップ",
     "whatBringsYou": "どのようなご用件ですか？",
@@ -1766,7 +1766,8 @@
       "previous": "前へ",
       "next": "次へ",
       "chapters": "チャプター",
-      "learn": "ガイド"
+      "learn": "ガイド",
+      "readText": "テキストで読む"
     },
     "chapters": {
       "headlines": "ニュース",
@@ -1873,7 +1874,7 @@
       "personal": {
         "name": "Personal",
         "tagline": "ブラウザ拡張機能 + Androidアプリ",
-        "f1": "ChatGPT・Claude・Geminiへのメッセージを送信前にチェック",
+        "f1": "ChatGPT・Claude・Gemini（ChromeではReplitも）へのメッセージを送信前にチェック",
         "f2": "ワンクリックでサニタイズして送信",
         "f3": "ファイルやスクリーンショットもスキャン",
         "f4": "Android：AIアプリで保護が常に有効",
@@ -1901,7 +1902,7 @@
         "name": "Enterprise",
         "tagline": "銀行、法律事務所、医療、官公庁",
         "f1": "人数無制限",
-        "f2": "オンプレミスまたは自社クラウドへのプライベート導入",
+        "f2": "ご要望に応じたカスタム導入",
         "f3": "データ所在地と保存期間の指定",
         "f4": "データセットのガバナンスとマシンアンラーニング",
         "f5": "DPA、SLA、専任アカウントマネージャー"

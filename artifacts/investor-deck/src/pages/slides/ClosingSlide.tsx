@@ -38,7 +38,7 @@ export default function ClosingSlide() {
           <span className="w-[0.3vw] h-[0.3vw] rounded-full bg-primary" />
           <span className="font-mono text-[1.3vw] text-primary">eraseai.ai</span>
           <span className="w-[0.3vw] h-[0.3vw] rounded-full bg-primary" />
-          <span className="font-mono text-[1.3vw] text-primary">director@vantward.com</span>
+          <span className="font-mono text-[1.3vw] text-primary">founder@eraseai.ai</span>
         </div>
       </div>
     </div>
