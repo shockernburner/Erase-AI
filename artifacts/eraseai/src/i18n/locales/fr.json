@@ -113,7 +113,7 @@
     "pricingProF2": "API : 10 000 requêtes par mois",
     "pricingProF3": "Intégrez les vérifications aux apps de votre organisation",
     "pricingEntF1": "Tout le forfait Équipes/Famille, quelle que soit la taille",
-    "pricingEntF2": "Rapports de conformité et déploiement privé",
+    "pricingEntF2": "Rapports de conformité et déploiement personnalisé sur demande",
     "pricingEntF3": "Support dédié et SLA",
     "pricingCtaFree": "Commencer gratuitement",
     "pricingCtaPersonal": "Commencer la protection",
@@ -1874,7 +1874,7 @@
       "personal": {
         "name": "Personal",
         "tagline": "Extension navigateur + app Android",
-        "f1": "Chaque message à ChatGPT, Claude et Gemini vérifié avant l'envoi",
+        "f1": "Chaque message à ChatGPT, Claude et Gemini (et Replit dans Chrome) vérifié avant l'envoi",
         "f2": "Nettoyer et envoyer en un clic",
         "f3": "Fichiers et captures d'écran analysés aussi",
         "f4": "Android : la protection reste active dans les apps d'IA",
@@ -1902,7 +1902,7 @@
         "name": "Enterprise",
         "tagline": "Banques, cabinets d'avocats, santé, administrations",
         "f1": "Nombre de personnes illimité",
-        "f2": "Déploiement privé, sur site ou dans votre cloud",
+        "f2": "Déploiement personnalisé sur demande",
         "f3": "Résidence des données et rétention sur mesure",
         "f4": "Gouvernance des données et désapprentissage machine",
         "f5": "DPA, SLA et gestionnaire de compte dédié"

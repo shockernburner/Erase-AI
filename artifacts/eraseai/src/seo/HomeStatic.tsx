@@ -23,8 +23,8 @@ export function HomeStatic({ embedded = false }: { embedded?: boolean }) {
           {s.start.title} {s.start.titleAccent}
         </Title>
         <p className="mt-6 text-lg leading-relaxed text-white/75">
-          EraseAI is an AI firewall and AI data loss prevention (AI DLP) tool. It checks what you are about to send to ChatGPT, Claude, Gemini and
-          other AI, and stops names, card numbers, API keys, passwords and private files before they are sent, in prompts and in attachments. The free
+          EraseAI Firewall is an AI firewall and AI data loss prevention (AI DLP) tool. It checks what you are about to send to ChatGPT, Claude,
+          Gemini and other AI (and Replit, in Chrome), and stops names, card numbers, API keys, passwords and private files before they are sent, in prompts and in attachments. The free
           Chrome extension checks on your device; with an account, text is checked by the EraseAI API over HTTPS. {s.brand.c0} {s.brand.c1}
         </p>
         <p className="mt-6 flex flex-wrap gap-3">
@@ -81,7 +81,7 @@ export function HomeStatic({ embedded = false }: { embedded?: boolean }) {
             </section>
           ))}
         </div>
-        <p className="mt-4 text-white/75">The Chrome extension is free: every message to ChatGPT, Claude and Gemini is checked on your device, with no limit and no account.</p>
+        <p className="mt-4 text-white/75">The Chrome extension is free: every message to ChatGPT, Claude, Gemini and Replit is checked on your device, with no limit and no account.</p>
 
         <h2 className="mt-14 font-display text-2xl font-bold">Learn about AI data security</h2>
         <ul className="mt-4 list-disc space-y-1 pl-6">

@@ -109,7 +109,7 @@ export default function StartPage() {
             <Paperclip className="w-6 h-6 text-primary mb-3" />
             <h3 className="text-lg font-bold text-foreground mb-2">On Chrome</h3>
             <ul className="space-y-2 text-sm text-muted-foreground leading-relaxed list-disc pl-5">
-              <li>Free: every message to ChatGPT, Claude and Gemini is checked on your device.</li>
+              <li>Free: every message to ChatGPT, Claude, Gemini and Replit is checked on your device.</li>
               <li>Personal: reads inside attached PDF, Word, Excel, slides and images, and can download a clean copy.</li>
               <li>Personal: one-click Sanitize &amp; Send for the message itself.</li>
               <li>Chrome only today. Other browsers are coming soon.</li>

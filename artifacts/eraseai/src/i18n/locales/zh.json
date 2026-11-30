@@ -113,7 +113,7 @@
     "pricingProF2": "API：每月 10,000 次请求",
     "pricingProF3": "将检查功能集成到组织的应用中",
     "pricingEntF1": "团队/家庭版全部功能，不限规模",
-    "pricingEntF2": "合规报告与私有部署",
+    "pricingEntF2": "合规报告与可按需定制部署",
     "pricingEntF3": "专属支持与 SLA",
     "pricingCtaFree": "免费开始",
     "pricingCtaPersonal": "立即开始保护",
@@ -1874,7 +1874,7 @@
       "personal": {
         "name": "Personal",
         "tagline": "浏览器扩展 + Android 应用",
-        "f1": "发给 ChatGPT、Claude 和 Gemini 的每条消息在发送前检查",
+        "f1": "发给 ChatGPT、Claude 和 Gemini（Chrome 中还有 Replit）的每条消息在发送前检查",
         "f2": "一键清理并发送",
         "f3": "文件和截图也会扫描",
         "f4": "Android：在 AI 应用中持续保护",
@@ -1902,7 +1902,7 @@
         "name": "Enterprise",
         "tagline": "银行、律所、医疗、政府",
         "f1": "人数不限",
-        "f2": "私有部署，本地或你自己的云",
+        "f2": "可按需定制部署",
         "f3": "数据驻留和自定义保留期",
         "f4": "数据集治理和机器遗忘",
         "f5": "DPA、SLA 和专属客户经理"

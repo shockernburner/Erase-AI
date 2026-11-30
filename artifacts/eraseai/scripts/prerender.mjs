@@ -108,7 +108,7 @@ await writeFile(path.join(publicDir, "sitemap.xml"), sitemap);
 // A plain-text map of the site for AI assistants and answer engines (llmstxt.org).
 const llms = `# EraseAI
 
-> EraseAI is an AI firewall and AI data loss prevention (AI DLP) tool. It checks messages and files before they are sent to ChatGPT, Claude, Gemini and other AI, and stops API keys, passwords, payment card numbers and personal data. Free Chrome extension; Android app; API for developers; plans for teams, families and enterprises. Made by Vantward Solutions Pte. Ltd., Singapore.
+> EraseAI Firewall is an AI firewall and AI data loss prevention (AI DLP) tool. It checks messages and files before they are sent to ChatGPT, Claude, Gemini, Replit (in Chrome) and other AI, and stops API keys, passwords, payment card numbers and personal data. Free Chrome extension; Android app; API for developers; plans for teams, families and enterprises. Made by Vantward Solutions Pte. Ltd., Singapore.
 
 ## Product
 - [Home](${canonicalUrl("/")}): what EraseAI does, plans and pricing
