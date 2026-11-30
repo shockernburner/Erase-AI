@@ -504,7 +504,7 @@ const A = F.assumptions;
   s.addImage({ path: LOCKUP, x: M, y: 0.7, w: 2.9, h: 1.0875 });
   txt(s, "LET US TALK", { x: M, y: 2.35, w: 10, h: 0.35, fontSize: 13, bold: true, color: K.cyan, charSpacing: 2 });
   txt(s, "Firdous Mahmood, founder", { x: M, y: 2.8, w: 11, h: 0.9, fontSize: 40, bold: true, color: K.fg });
-  txt(s, ["director@vantward.com   ·   +65 8243 0739", "https://eraseai.ai", "Vantward Solutions Pte. Ltd.  ·  Reg. No. 202606980C", "68 Circular Road #02-01, Singapore 049422"]
+  txt(s, ["founder@eraseai.ai   ·   +65 8243 0739", "https://eraseai.ai", "Vantward Solutions Pte. Ltd.  ·  Reg. No. 202606980C", "68 Circular Road #02-01, Singapore 049422"]
     .map((t, i, arr) => ({ text: t, options: { breakLine: i < arr.length - 1 } })), { x: M, y: 4.0, w: 11, h: 2.2, fontSize: 20, color: K.body, paraSpaceAfter: 10 });
   txt(s, "Projections and valuations in this deck are estimates from stated assumptions, not forecasts or offers.", { x: M, y: 6.7, w: 11, h: 0.3, fontSize: 10, color: K.dim });
 }

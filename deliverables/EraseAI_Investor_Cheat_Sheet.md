@@ -1,6 +1,6 @@
 # EraseAI Investor Cheat Sheet (1 page)
 
-**$2.5M seed** · Firdous Mahmood · director@vantward.com · Singapore · eraseai.ai
+**$2.5M seed** · Firdous Mahmood · founder@eraseai.ai · Singapore · eraseai.ai
 
 | | |
 |---|---|

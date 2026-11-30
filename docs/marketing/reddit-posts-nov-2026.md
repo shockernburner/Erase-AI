@@ -116,4 +116,4 @@ Notes: check the r/msp rules on vendor posts (many MSP subs keep vendors to a st
 
 - Reply to each comment within a few hours, plainly. If someone points out a weakness, thank them and say if it is real.
 - Do not edit the post to add links later. If asked for the link, give `https://eraseai.ai/ai-firewall?utm_source=reddit&utm_medium=post&utm_campaign=ai_boom` in a reply (use a different `utm_medium` per sub if you want to compare).
-- Record who asks for a pilot. Follow up from director@vantward.com, not Reddit chat.
+- Record who asks for a pilot. Follow up from founder@eraseai.ai, not Reddit chat.

@@ -124,7 +124,7 @@
     "contactWhatsapp": "WhatsApp",
     "contactEmail": "E-Mail",
     "contactWhatsappNumber": "+65 8243 0739",
-    "contactEmailAddress": "director@vantward.com",
+    "contactEmailAddress": "founder@eraseai.ai",
     "finalTagline": "KI vergessen lassen. KI fair machen. KI zu Ihrer machen.",
     "skip": "Überspringen",
     "whatBringsYou": "Was bringt Sie hierher?",
@@ -1766,7 +1766,8 @@
       "previous": "Zurück",
       "next": "Weiter",
       "chapters": "Kapitel",
-      "learn": "Ratgeber"
+      "learn": "Ratgeber",
+      "readText": "Als Text lesen"
     },
     "chapters": {
       "headlines": "Schlagzeilen",

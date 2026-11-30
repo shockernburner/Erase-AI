@@ -201,8 +201,8 @@ export default function DeleteProfilePage({ onBack }: { onBack: () => void }) {
           <Mail className="w-4 h-4 mt-0.5 text-primary shrink-0" />
           <p>
             Prefer email? Write to{" "}
-            <a href="mailto:director@vantward.com" className="text-primary hover:text-primary/80">
-              director@vantward.com
+            <a href="mailto:founder@eraseai.ai" className="text-primary hover:text-primary/80">
+              founder@eraseai.ai
             </a>{" "}
             from your account email with subject &quot;Account deletion&quot;. We respond within 30 days.
           </p>

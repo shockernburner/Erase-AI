@@ -124,7 +124,7 @@
     "contactWhatsapp": "WhatsApp",
     "contactEmail": "电子邮件",
     "contactWhatsappNumber": "+65 8243 0739",
-    "contactEmailAddress": "director@vantward.com",
+    "contactEmailAddress": "founder@eraseai.ai",
     "finalTagline": "让AI遗忘。让AI公平。让AI属于你。",
     "skip": "跳过",
     "whatBringsYou": "您来这里做什么？",
@@ -1766,7 +1766,8 @@
       "previous": "上一页",
       "next": "下一页",
       "chapters": "章节",
-      "learn": "指南"
+      "learn": "指南",
+      "readText": "以文字阅读"
     },
     "chapters": {
       "headlines": "新闻",

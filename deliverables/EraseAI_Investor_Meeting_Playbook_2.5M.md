@@ -1,7 +1,7 @@
 # EraseAI — Investor Meeting Playbook ($2.5M Seed)
 
 **Confidential · Vantward Solutions Pte Ltd · Reg. 202606980C · Singapore**  
-**Founder:** Firdous Mahmood · [LinkedIn](https://www.linkedin.com/in/firdous-mahmood-270a89148) · director@vantward.com · eraseai.ai
+**Founder:** Firdous Mahmood · [LinkedIn](https://www.linkedin.com/in/firdous-mahmood-270a89148) · founder@eraseai.ai · eraseai.ai
 
 Use this when investors ask about vision, use of funds, valuation, or “why you.” Numbers marked **(your call)** need one firm answer before the meeting — pick a lane and stay consistent.
 
@@ -204,4 +204,4 @@ Attached: deck + product video. Happy to schedule a **live demo** or introduce a
 
 Best,  
 Firdous Mahmood  
-Director, Vantward Solutions · eraseai.ai · director@vantward.com
+Director, Vantward Solutions · eraseai.ai · founder@eraseai.ai

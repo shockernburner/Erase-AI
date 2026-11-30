@@ -124,7 +124,7 @@ ${pages
   .join("\n")}
 
 ## Contact
-- [Contact](${canonicalUrl("/contact")}): director@vantward.com
+- [Contact](${canonicalUrl("/contact")}): founder@eraseai.ai
 `;
 await writeFile(path.join(publicDir, "llms.txt"), llms);
 

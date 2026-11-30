@@ -124,7 +124,7 @@
     "contactWhatsapp": "WhatsApp",
     "contactEmail": "E-mail",
     "contactWhatsappNumber": "+65 8243 0739",
-    "contactEmailAddress": "director@vantward.com",
+    "contactEmailAddress": "founder@eraseai.ai",
     "finalTagline": "Faire oublier l'IA. Rendre l'IA équitable. Faire de l'IA la vôtre.",
     "skip": "Passer",
     "whatBringsYou": "Qu'est-ce qui vous amène ?",
@@ -1766,7 +1766,8 @@
       "previous": "Précédent",
       "next": "Suivant",
       "chapters": "Chapitres",
-      "learn": "Guides"
+      "learn": "Guides",
+      "readText": "Lire en texte"
     },
     "chapters": {
       "headlines": "À la une",

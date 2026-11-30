@@ -43,7 +43,7 @@ def build_cheat_sheet() -> Path:
 
     pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(80, 80, 80)
-    pdf.cell(0, 5, ascii_safe("$2.5M seed - Firdous Mahmood - director@vantward.com - Singapore"), ln=True)
+    pdf.cell(0, 5, ascii_safe("$2.5M seed - Firdous Mahmood - founder@eraseai.ai - Singapore"), ln=True)
     pdf.ln(2)
 
     sections = [

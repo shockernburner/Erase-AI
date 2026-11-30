@@ -5,7 +5,7 @@ the investor list (`EraseAI_Investor_List.csv`) and the standalone investor deck
 
 **How to use**
 - Swap every `[bracketed]` field before sending. Never send with brackets intact.
-- Send from a personal address (founder), not a shared inbox. Reply-to: `director@vantward.com`.
+- Send from a personal address (founder), not a shared inbox. Reply-to: `founder@eraseai.ai`.
 - One firm per email. Personalize the first line (the `[why this firm]` hook) for every Tier-1 name.
 - Attach the deck as a PDF, or link it — do not paste 12 slides into the body.
 - Keep the first touch under ~150 words. Investors skim on mobile.
@@ -32,7 +32,7 @@ Could I send our deck or grab 20 minutes this week?
 
 Best,
 [Your name]
-[Title], Vantward Solutions · eraseai.ai · director@vantward.com
+[Title], Vantward Solutions · eraseai.ai · founder@eraseai.ai
 
 ---
 
@@ -98,7 +98,7 @@ We're raising a $2.5M seed. Can I send the deck?
 
 Best,
 [Your name]
-EraseAI · Vantward Solutions, Singapore · director@vantward.com
+EraseAI · Vantward Solutions, Singapore · founder@eraseai.ai
 
 ---
 
@@ -136,7 +136,7 @@ Submitting EraseAI (Vantward Solutions, Singapore) for your consideration.
 - **Why now:** AI in cybersecurity growing to $93.75B by 2030 (24.4% CAGR, Grand View Research); EU AI Act GPAI obligations live since Aug 2025; average breach cost $4.88M (IBM, 2024).
 - **Traction:** Pre-revenue, working product, active pilots.
 - **Raising:** $2.5M seed for enterprise console, detection engine, and go-to-market.
-- **Contact:** [Your name], director@vantward.com · eraseai.ai
+- **Contact:** [Your name], founder@eraseai.ai · eraseai.ai
 
 Deck available on request. Thank you for taking a look.
 
