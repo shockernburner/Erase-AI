@@ -60,3 +60,4 @@ marketing-assets/youtube/**/*.mp4
 marketing-assets/youtube/**/*.mp3
 marketing-assets/youtube/**/*.wav
 __pycache__/
+marketing-assets/youtube/**/take.json
