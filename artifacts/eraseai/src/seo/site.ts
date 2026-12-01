@@ -28,7 +28,7 @@ export const canonicalUrl = (path: string) => (path === "/" ? `${SITE_URL}/` : `
 export const STATIC_PAGES: PageMeta[] = [
   {
     path: "/",
-    title: "EraseAI — AI Firewall for ChatGPT, Claude and Gemini",
+    title: "EraseAI Firewall: Stop Data Leaks to ChatGPT, Claude, Gemini",
     description:
       "Stops names, card numbers, passwords and API keys before they reach ChatGPT, Claude, Gemini or Replit. Free Chrome extension, Android app and API.",
     keywords: "AI firewall, AI data loss prevention, AI DLP, LLM security, ChatGPT data leak, prompt security, PII redaction",
