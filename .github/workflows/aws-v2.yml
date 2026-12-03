@@ -419,12 +419,19 @@ jobs:
           [ "$(curl -s -o /dev/null -w '%{http_code}' "http://api.$DOMAIN/api/healthz")" = 301 ]; r "HTTP redirects to HTTPS"
           curl -sSI "$AMPLIFY_URL/" | grep -qi '^strict-transport-security'; r "website HSTS header present"
           [ "$(curl -s -o /dev/null -w '%{http_code}' "$AMPLIFY_URL/pricing")" = 200 ]; r "website deep link /pricing loads"
-          jar="$RUNNER_TEMP/jar"; email="replica-check@eraseai.ai"; pw="Replica-Check-$(date +%Y)!"
+          # Account tests create a user, so they run only on the empty test
+          # database, never on a copy of the real Replit data.
+          restored=$(aws ssm get-parameter --name /eraseai/db/restored-dump --query Parameter.Value --output text 2>/dev/null || echo none)
+          if [ "$restored" = none ]; then
+          jar="$RUNNER_TEMP/jar"; email="replica-check+$(date -u +%Y%m%d%H%M%S)@eraseai.ai"; pw="Replica-Check-$(date +%Y)!"
           code=$(curl -s -o /dev/null -w '%{http_code}' -c "$jar" -X POST "$AMPLIFY_URL/api/auth/signup" -H 'content-type: application/json' -d "{\"email\":\"$email\",\"password\":\"$pw\",\"firstName\":\"Replica\",\"lastName\":\"Check\"}")
           case "$code" in 200|201|409) r "sign-up endpoint answers ($code)";; *) echo "signup $code"; exit 1;; esac
           [ "$(curl -s -o /dev/null -w '%{http_code}' -c "$jar" -X POST "$AMPLIFY_URL/api/auth/login" -H 'content-type: application/json' -d "{\"email\":\"$email\",\"password\":\"$pw\"}")" = 200 ]; r "login with the test account works"
           [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$AMPLIFY_URL/api/auth/login" -H 'content-type: application/json' -d "{\"email\":\"$email\",\"password\":\"wrong\"}")" = 401 ]; r "wrong password refused (401)"
           curl -fsS -b "$jar" -X POST "$AMPLIFY_URL/api/mobile/analyze" -H 'content-type: application/json' -d '{"text":"card 4111 1111 1111 1111, email jane@example.com"}' | jq -e '[.flags[].type] | index("pii")' >/dev/null; r "scan flags a card number and an email"
+          else
+            r "account tests skipped: the database holds the Replit copy ($restored)"
+          fi
           curl -fsS "https://api.$DOMAIN/how-it-works-video/" | grep -q '/how-it-works-video/assets/'; r "video page /how-it-works-video/ served"
           curl -fsS "https://api.$DOMAIN/pitch-video-en/" | grep -q '/pitch-video-en/assets/'; r "video page /pitch-video-en/ served"
           if [ "$LIVE" = true ]; then
