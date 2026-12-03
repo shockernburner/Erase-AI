@@ -10,6 +10,8 @@ on:
     branches: [claude/compassionate-feynman-yhk6x4]
     paths:
       - "infra/v2/**"
+      - "artifacts/how-it-works-video/**"
+      - "artifacts/pitch-video-en/**"
       - ".github/workflows/aws-v2.yml"
       - "artifacts/api-server/**"
       - "artifacts/eraseai/**"
@@ -49,10 +51,15 @@ jobs:
         run: |
           set -a; . infra/v2/settings.env; set +a
           case "$MODE" in running|paused) ;; *) echo "MODE must be running or paused"; exit 1;; esac
-          echo "MODE=$MODE" >> "$GITHUB_ENV"
-          echo "ATTACH_DOMAIN=$ATTACH_DOMAIN" >> "$GITHUB_ENV"
-          echo "TF_VAR_paused=$([ "$MODE" = paused ] && echo true || echo false)" >> "$GITHUB_ENV"
-          echo "### aws-v2: MODE=$MODE, ATTACH_DOMAIN=$ATTACH_DOMAIN, commit ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
+          LIVE=${LIVE:-false}; RESTORE_DUMP=${RESTORE_DUMP:-}; RESTORE_FORCE=${RESTORE_FORCE:-}
+          case "$LIVE" in true|false) ;; *) echo "LIVE must be true or false"; exit 1;; esac
+          # Live means customers are on AWS: pausing would send eraseai.ai
+          # back to Replit, so it is refused here instead of happening.
+          if [ "$LIVE" = true ] && [ "$MODE" != running ]; then echo "::error::LIVE=true needs MODE=running (set LIVE=false first to go back to Replit)"; exit 1; fi
+          case "$RESTORE_DUMP" in ""|dumps/*.dump) ;; *) echo "RESTORE_DUMP must look like dumps/<name>.dump"; exit 1;; esac
+          { echo "MODE=$MODE"; echo "ATTACH_DOMAIN=$ATTACH_DOMAIN"; echo "LIVE=$LIVE"; echo "RESTORE_DUMP=$RESTORE_DUMP"; echo "RESTORE_FORCE=$RESTORE_FORCE"
+            echo "TF_VAR_paused=$([ "$MODE" = paused ] && echo true || echo false)"; echo "TF_VAR_live=$LIVE"; } >> "$GITHUB_ENV"
+          echo "### aws-v2: MODE=$MODE, LIVE=$LIVE, RESTORE_DUMP=${RESTORE_DUMP:-none}, commit ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
 
       # ---------------- management account ----------------
       - uses: aws-actions/configure-aws-credentials@v4
@@ -142,6 +149,32 @@ jobs:
           }
           tf() { tf_once "$1" || { echo "::warning::$1 apply failed; retrying once in 90 s"; sleep 90; tf_once "$1"; }; }
           tfout() { ( cd "$GITHUB_WORKSPACE/infra/v2/workload/$1" && terraform output -raw "$2" ); }
+          # usage: run_task <family> <container> <json command array> [extra env json array]
+          # Runs a one-off Fargate task in the app subnets, waits, prints its
+          # exit code as RUN_TASK_CODE and its task id as RUN_TASK_ID.
+          run_task() {
+            local subnets sg pub task
+            subnets=$(cd "$GITHUB_WORKSPACE/infra/v2/workload/network" && terraform output -json app_subnet_ids | jq -r 'join(",")')
+            sg=$(tfout network app_security_group_id)
+            pub=$( [ "$(tfout network app_public_ip 2>/dev/null || echo false)" = true ] && echo ENABLED || echo DISABLED )
+            task=$(aws ecs run-task --cluster eraseai --launch-type FARGATE --task-definition "$1" \
+              --network-configuration "awsvpcConfiguration={subnets=[$subnets],securityGroups=[$sg],assignPublicIp=$pub}" \
+              --overrides "$(jq -nc --arg c "$2" --argjson cmd "$3" --argjson env "${4:-[]}" '{containerOverrides:[{name:$c,command:$cmd,environment:$env}]}')" \
+              --query 'tasks[0].taskArn' --output text)
+            aws ecs wait tasks-stopped --cluster eraseai --tasks "$task"
+            RUN_TASK_ID=${task##*/}
+            RUN_TASK_CODE=$(aws ecs describe-tasks --cluster eraseai --tasks "$task" --query 'tasks[0].containers[0].exitCode' --output text)
+          }
+          # Log lines of the last db-tool task (CloudWatch can lag a few seconds).
+          task_log() {
+            local i out
+            for i in 1 2 3 4 5 6 7 8 9; do
+              out=$(aws logs get-log-events --start-from-head --log-group-name /eraseai/db-tool \
+                --log-stream-name "db-tool/db-tool/$RUN_TASK_ID" --query 'events[].message' --output json 2>/dev/null | jq -r '.[]' || true)
+              [ -n "$out" ] && { printf '%s\n' "$out"; return 0; }
+              sleep 10
+            done
+          }
           SH
           echo "TF_VAR_account_id=$PROD_ID" >> "$GITHUB_ENV"
           echo "TF_VAR_state_bucket=$STATE_BUCKET" >> "$GITHUB_ENV"
@@ -159,13 +192,30 @@ jobs:
           TF_VAR_wait_for_certificate=false tf edge
           want=$(cd infra/v2/workload/edge && terraform output -json name_servers | jq -r '.[]' | sed 's/\.$//' | sort)
           have=$(dig +short NS "$DOMAIN" @8.8.8.8 | sed 's/\.$//' | sort)
+          DELEGATED_TF=false
           if [ -n "$have" ] && [ "$want" = "$have" ]; then
-            echo "DELEGATED=true" >> "$GITHUB_ENV"
+            echo "DELEGATED=true" >> "$GITHUB_ENV"; DELEGATED_TF=true
             TF_VAR_wait_for_certificate=true tf edge
           else
             echo "DELEGATED=false" >> "$GITHUB_ENV"
             { echo "#### Waiting for GoDaddy: set the 4 NS records for \`aws\` to:"; echo '```'; echo "$want"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
+          # eraseai.ai: a Route 53 copy of the GoDaddy zone. Its nameservers
+          # move to Route 53 only when every record below reads "same".
+          pwant=$(cd infra/v2/workload/edge && terraform output -json prod_name_servers | jq -r '.[]' | sed 's/\.$//' | sort)
+          phave=$(dig +short NS eraseai.ai @8.8.8.8 | sed 's/\.$//' | sort)
+          if [ -n "$phave" ] && [ "$pwant" = "$phave" ]; then
+            echo "PROD_DELEGATED=true" >> "$GITHUB_ENV"
+            TF_VAR_wait_for_certificate=$DELEGATED_TF TF_VAR_wait_for_prod_certificate=true tf edge
+          else
+            echo "PROD_DELEGATED=false" >> "$GITHUB_ENV"
+          fi
+          ns1=$(echo "$pwant" | head -1)
+          sudo apt-get install -y -qq dnsutils >/dev/null 2>&1 || true
+          bash infra/v2/scripts/dns-compare.sh "$ns1" "$LIVE" | tee "$RUNNER_TEMP/dns.txt"
+          { echo "#### eraseai.ai: GoDaddy vs the Route 53 copy ($(tail -1 "$RUNNER_TEMP/dns.txt"))"
+            echo "nameservers now: \`$(echo $phave)\`; Route 53: \`$(echo $pwant)\`"
+            echo '```'; head -n -1 "$RUNNER_TEMP/dns.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Image (build once per commit)
         run: |
@@ -183,10 +233,99 @@ jobs:
           { echo "#### image $GITHUB_SHA"; echo "scan findings: \`$(echo $counts | tr -d ' \n')\`"; } >> "$GITHUB_STEP_SUMMARY"
           aws ssm put-parameter --name /eraseai/app/image-tag --type String --overwrite --value "$GITHUB_SHA" >/dev/null
 
+      - name: Database copy tool image
+        run: |
+          tools=$(cd infra/v2/workload/ecr && terraform output -raw tools_repository_url)
+          tag=dbtool-$(cat infra/v2/restore/* | sha256sum | cut -c1-16)
+          if ! aws ecr describe-images --repository-name eraseai/tools --image-ids imageTag=$tag >/dev/null 2>&1; then
+            aws ecr get-login-password | docker login --username AWS --password-stdin "${tools%%/*}"
+            docker build --platform linux/amd64 -t "$tools:$tag" infra/v2/restore
+            docker push "$tools:$tag"
+          fi
+          echo "TF_VAR_db_tool_image=$tools:$tag" >> "$GITHUB_ENV"
+
       - name: Database
         run: |
           . "$RUNNER_TEMP/tf.sh"
           tf data
+
+      # Copies a Replit pg_dump (uploaded to the migration bucket) into the
+      # database, once per RESTORE_DUMP name. Safe order: snapshot, load into
+      # a new database, check, then swap (the old one is kept by name).
+      - name: Database copy from Replit (only for a new RESTORE_DUMP)
+        if: env.RESTORE_DUMP != ''
+        run: |
+          set -euo pipefail
+          . "$RUNNER_TEMP/tf.sh"
+          last=$(aws ssm get-parameter --name /eraseai/db/restored-dump --query Parameter.Value --output text 2>/dev/null || echo none)
+          if [ "$last" = "$RESTORE_DUMP" ]; then echo "$RESTORE_DUMP was already copied in; nothing to do"; exit 0; fi
+          [ "$MODE" = running ] || { echo "::error::set MODE=running to copy the database in"; exit 1; }
+          # Once eraseai.ai has been served from AWS, its database is the live
+          # one: copying over it needs RESTORE_FORCE=yes.
+          served=$(aws ssm get-parameter --name /eraseai/site/live --query Parameter.Value --output text 2>/dev/null || echo false)
+          if [ "$served" = true ] && [ "$RESTORE_FORCE" != yes ]; then
+            echo "::error::eraseai.ai is served from AWS: copying a dump over the live database needs RESTORE_FORCE=yes."; exit 1
+          fi
+          bucket=$(tfout data migration_bucket)
+          aws s3api head-object --bucket "$bucket" --key "$RESTORE_DUMP" --query ContentLength --output text \
+            || { echo "::error::$RESTORE_DUMP is not in s3://$bucket"; exit 1; }
+          aws rds wait db-instance-available --db-instance-identifier eraseai
+          # Stop the app so nothing writes while the copy runs.
+          if [ "$(aws ecs describe-services --cluster eraseai --services eraseai-app --query 'services[0].status' --output text 2>/dev/null)" = ACTIVE ]; then
+            aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/eraseai/eraseai-app \
+              --scalable-dimension ecs:service:DesiredCount --min-capacity 0 --max-capacity 0
+            aws ecs update-service --cluster eraseai --service eraseai-app --desired-count 0 >/dev/null
+            aws ecs wait services-stable --cluster eraseai --services eraseai-app
+          fi
+          snap=eraseai-before-copy-$(date -u +%Y%m%d-%H%M%S)
+          aws rds create-db-snapshot --db-instance-identifier eraseai --db-snapshot-identifier "$snap" >/dev/null
+          aws rds wait db-snapshot-available --db-snapshot-identifier "$snap"
+          echo "#### snapshot before the copy: $snap" >> "$GITHUB_STEP_SUMMARY"
+          run_task eraseai-db-tool db-tool '["restore"]' "$(jq -nc --arg k "$RESTORE_DUMP" '[{name:"DUMP_KEY",value:$k}]')"
+          task_log > "$RUNNER_TEMP/restore.txt"
+          cat "$RUNNER_TEMP/restore.txt"
+          { echo "#### database copy of $RESTORE_DUMP (exit code $RUN_TASK_CODE)"; echo '```'; grep -vE '^(DROP|CREATE|ALTER) DATABASE$|pg_terminate_backend|^-+$|^\(.*rows?\)$|^$|NOTICE' "$RUNNER_TEMP/restore.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$RUN_TASK_CODE" = 0 ] && grep -q RESTORE_DONE "$RUNNER_TEMP/restore.txt" || { echo "::error::copy failed; the database was not changed (see above)"; exit 1; }
+          aws ssm put-parameter --name /eraseai/db/restored-dump --type String --overwrite --value "$RESTORE_DUMP" >/dev/null
+          # Start the app again (the App step resets the scaling limits).
+          aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/eraseai/eraseai-app \
+            --scalable-dimension ecs:service:DesiredCount --min-capacity 1 --max-capacity 2
+          aws ecs update-service --cluster eraseai --service eraseai-app --desired-count 1 >/dev/null
+
+      # Names (never values) in eraseai/live-settings become the app's
+      # environment variables.
+      - name: Live settings
+        run: |
+          set -euo pipefail
+          json=$(aws secretsmanager get-secret-value --secret-id eraseai/live-settings --query SecretString --output text)
+          keys=$(printf '%s' "$json" | jq -c 'if type == "object" then keys else error("not a JSON object") end') \
+            || { echo "::error::eraseai/live-settings is not a JSON object of NAME: value pairs"; exit 1; }
+          unset json
+          echo "TF_VAR_live_setting_keys=$keys" >> "$GITHUB_ENV"
+          echo "#### live settings present: \`$(echo "$keys" | jq -r 'join(", ")')\`" >> "$GITHUB_STEP_SUMMARY"
+
+      # Switch day: eraseai.ai moves to AWS only if everything is in place.
+      - name: Switch checks (LIVE=true only)
+        if: env.LIVE == 'true'
+        run: |
+          set -euo pipefail
+          . "$RUNNER_TEMP/tf.sh"
+          fail() { echo "::error::not switching: $1"; echo "#### NOT switching: $1" >> "$GITHUB_STEP_SUMMARY"; exit 1; }
+          [ "$PROD_DELEGATED" = true ] || fail "eraseai.ai nameservers are not Route 53 yet"
+          [ "$(tfout edge prod_certificate_status)" = ISSUED ] || fail "the eraseai.ai certificate is not issued yet"
+          echo "$TF_VAR_live_setting_keys" | jq -e 'index("STRIPE_SECRET_KEY")' >/dev/null || fail "STRIPE_SECRET_KEY is missing from eraseai/live-settings"
+          [ "$(aws ssm get-parameter --name /eraseai/db/restored-dump --query Parameter.Value --output text 2>/dev/null || echo none)" != none ] || fail "no Replit database has been copied in"
+          aws rds wait db-instance-available --db-instance-identifier eraseai
+          run_task eraseai-db-tool db-tool '["report"]'
+          out=$(task_log)
+          echo "$out"
+          [ "$RUN_TASK_CODE" = 0 ] || fail "could not read the database"
+          # stripe-replit-sync deletes managed webhooks whose address differs
+          # from the server's. Only switch when Replit's webhook already uses
+          # the real address, so AWS reuses it and deletes nothing.
+          urls=$(echo "$out" | sed -n 's/^WEBHOOK_URL //p' | sort -u)
+          [ "$urls" = "https://eraseai.ai/api/stripe/webhook" ] || fail "Stripe webhook address in the database is '$(echo $urls)', not https://eraseai.ai/api/stripe/webhook (see the Replit brief, step W)"
+          echo "#### switch checks passed (nameservers, certificate, Stripe key, database copy, webhook address)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: App (ECS, load balancer, WAF)
         run: |
@@ -203,7 +342,7 @@ jobs:
             subnets=$(cd infra/v2/workload/network && terraform output -json app_subnet_ids | jq -r 'join(",")')
             sg=$(cd infra/v2/workload/network && terraform output -raw app_security_group_id)
             task=$(aws ecs run-task --cluster eraseai --launch-type FARGATE --task-definition "$td" \
-              --network-configuration "awsvpcConfiguration={subnets=[$subnets],securityGroups=[$sg],assignPublicIp=DISABLED}" \
+              --network-configuration "awsvpcConfiguration={subnets=[$subnets],securityGroups=[$sg],assignPublicIp=$( [ "$(tfout network app_public_ip 2>/dev/null || echo false)" = true ] && echo ENABLED || echo DISABLED )}" \
               --overrides "$(jq -nc --arg s "$(base64 -w0 infra/v2/scripts/push-schema.cjs)" \
                 '{containerOverrides:[{name:"app",command:["sh","-c","echo $S | base64 -d > /tmp/push-schema.cjs && cd /app/lib/db && NODE_PATH=/app/lib/db/node_modules node /tmp/push-schema.cjs"],environment:[{name:"S",value:$s}]}]}')" \
               --query 'tasks[0].taskArn' --output text)
@@ -229,6 +368,9 @@ jobs:
           else
             TF_VAR_paused=true tf app
           fi
+          # Remember where eraseai.ai points (guards the database copy step).
+          served=false; [ "$run" = true ] && [ "$LIVE" = true ] && served=true
+          aws ssm put-parameter --name /eraseai/site/live --type String --overwrite --value "$served" >/dev/null
 
       - name: Website (Amplify)
         run: |
@@ -282,6 +424,14 @@ jobs:
           [ "$(curl -s -o /dev/null -w '%{http_code}' -c "$jar" -X POST "$AMPLIFY_URL/api/auth/login" -H 'content-type: application/json' -d "{\"email\":\"$email\",\"password\":\"$pw\"}")" = 200 ]; r "login with the test account works"
           [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$AMPLIFY_URL/api/auth/login" -H 'content-type: application/json' -d "{\"email\":\"$email\",\"password\":\"wrong\"}")" = 401 ]; r "wrong password refused (401)"
           curl -fsS -b "$jar" -X POST "$AMPLIFY_URL/api/mobile/analyze" -H 'content-type: application/json' -d '{"text":"card 4111 1111 1111 1111, email jane@example.com"}' | jq -e '[.flags[].type] | index("pii")' >/dev/null; r "scan flags a card number and an email"
+          curl -fsS "https://api.$DOMAIN/how-it-works-video/" | grep -q '/how-it-works-video/assets/'; r "video page /how-it-works-video/ served"
+          curl -fsS "https://api.$DOMAIN/pitch-video-en/" | grep -q '/pitch-video-en/assets/'; r "video page /pitch-video-en/ served"
+          if [ "$LIVE" = true ]; then
+            for u in https://eraseai.ai https://www.eraseai.ai; do
+              curl -fsS --retry 6 --retry-delay 10 --retry-all-errors "$u/api/healthz" | grep -q '"ok"'; r "live: $u answers from AWS"
+            done
+            [ "$(curl -s -o /dev/null -w '%{http_code}' https://eraseai.ai/pricing)" = 200 ]; r "live: https://eraseai.ai/pricing loads"
+          fi
           waf=$(aws wafv2 get-web-acl-for-resource --resource-arn "$(aws elbv2 describe-load-balancers --names eraseai --query 'LoadBalancers[0].LoadBalancerArn' --output text)" --query 'WebACL.Name' --output text); [ "$waf" = eraseai ]; r "WAF attached to the load balancer"
 
       - name: App logs (only when a test failed)

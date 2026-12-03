@@ -68,6 +68,29 @@ resource "aws_ecr_lifecycle_policy" "app" {
   })
 }
 
+# Helper images (the database copy tool, infra/v2/restore); tag = hash of
+# its folder, so a tag always means the same image.
+resource "aws_ecr_repository" "tools" {
+  name                 = "eraseai/tools"
+  image_tag_mutability = "IMMUTABLE"
+  image_scanning_configuration { scan_on_push = true }
+  encryption_configuration { encryption_type = "AES256" }
+}
+
+resource "aws_ecr_lifecycle_policy" "tools" {
+  repository = aws_ecr_repository.tools.name
+  policy = jsonencode({
+    rules = [{
+      rulePriority = 1
+      description  = "Keep the 5 most recent builds"
+      selection    = { tagStatus = "any", countType = "imageCountMoreThan", countNumber = 5 }
+      action       = { type = "expire" }
+    }]
+  })
+}
+
+output "tools_repository_url" { value = aws_ecr_repository.tools.repository_url }
+
 # Base images (node:24-bookworm-slim) come through ECR from the ECR Public
 # mirror of Docker's official images: no Docker Hub rate limits in CI.
 resource "aws_ecr_pull_through_cache_rule" "ecr_public" {

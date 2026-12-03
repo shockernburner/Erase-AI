@@ -1,0 +1,18 @@
+{
+  "_comment": "Every record of the eraseai.ai zone at GoDaddy, copied to Route 53 (edge stack). Taken from public DNS on 2026-12-03 and to be checked against the owner's GoDaddy zone export before the nameservers move. The website record (eraseai.ai A) is managed by the app stack: it points at Replit until LIVE=true; www follows it. GoDaddy's NS and SOA are not copied (Route 53 has its own).",
+  "records": [
+    { "name": "", "type": "MX", "ttl": 3600, "values": ["1 smtp.google.com."] },
+    { "name": "", "type": "TXT", "ttl": 3600, "values": [
+      "v=spf1 include:_spf.google.com ~all",
+      "google-site-verification=-YPLA-S0ytx9Ku0f1Z_RP4Y37mv24SWPDQrx8LTMsWs",
+      "google-site-verification=rDVDCZHUoqJsNInUWsYQqKkIhPxyF2CppmO6rEqPk-Q",
+      "replit-verify=875881c0-b2eb-4021-bfd3-641b1f1dff37"
+    ] },
+    { "name": "_dmarc", "type": "TXT", "ttl": 3600, "values": ["v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;"] },
+    { "name": "google._domainkey", "type": "TXT", "ttl": 3600, "values": ["v=DKIM1;k=rsa;p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtzOKsjHInNmXfGe3OGLTJaY+Vcuzg5/jOTXMnbQ+m/XfETxmVU7fvZkSDce17zJBmxBBII9d0gFlGyGixnOFYnGiUtDXgsZv/FNplFYr4p6KV7DlsG2nYXPFTDBzgBZCWzOk0FyeiIWuKrnd5gEix+Lwr1f5jQms2cahN1WwJ2KjRTs9cvUEh4oXuIzO/Mm7TlHzg27hfnUo6JH2+9OHt/6YoOVwuEENELhyQ6e3sMQlHKIZTZDvkRXtEHmOKnMh0G+k32WyQ/ccT08i3/ZiJMQ9CdYPZ5NUTcGQ/UzB82xcAIevjp+ewJYnqxKESQ4uXktTW+vCvT7BAGVnfPu+vQIDAQAB"] },
+    { "name": "resend._domainkey", "type": "TXT", "ttl": 3600, "values": ["p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDSFwDeYYebAZcoaF/Tuk8TcjIS79Ze9Jk1vSFacgeTKKgu23ElqnnDuVqq+ybUicmBz7UUISxPPkD1gUi02r8HYYqaB+XqT7+iW2rdrHW9AnpQd1nH7CzrjtgSioeJasiRqc1oU4N5bXBg2rsGEcBZicKVY5lStYK59uPWaUiZgQIDAQAB"] },
+    { "name": "send", "type": "CNAME", "ttl": 3600, "values": ["send.forge.rmta.net."] },
+    { "name": "_domainconnect", "type": "CNAME", "ttl": 3600, "values": ["_domainconnect.gd.domaincontrol.com."] },
+    { "name": "www", "type": "CNAME", "ttl": 3600, "values": ["eraseai.ai."] }
+  ]
+}

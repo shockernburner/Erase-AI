@@ -1,7 +1,7 @@
 # v2 PostgreSQL 16 (RDS) and the app's secrets (Secrets Manager) for
-# eraseai-prod (checklist item 6). The replica starts with an EMPTY database:
-# no live or customer data. The pipeline creates the schema (drizzle-kit
-# push) the first time the app runs.
+# eraseai-prod (checklist item 6). The database starts EMPTY (the pipeline
+# creates the schema); the move from Replit loads a pg_dump into it with the
+# db-tool task below (aws-v2.yml, RESTORE_DUMP in settings.env).
 
 terraform {
   required_version = ">= 1.10"
@@ -165,11 +165,151 @@ resource "aws_secretsmanager_secret_version" "generated" {
   secret_string = each.value
 }
 
+# Settings copied from Replit (Stripe, Google, Apple, Resend, Play...), as one
+# JSON object {"NAME": "value"}. The owner fills it in the AWS console;
+# Terraform creates it empty and never reads or changes the value. The
+# pipeline passes each NAME to the app (aws-v2.yml, "Live settings").
+resource "aws_secretsmanager_secret" "live_settings" {
+  name                    = "eraseai/live-settings"
+  description             = "Replit secrets as a JSON object; edit in the console, never in Git"
+  recovery_window_in_days = 30
+}
+
+resource "aws_secretsmanager_secret_version" "live_settings" {
+  secret_id     = aws_secretsmanager_secret.live_settings.id
+  secret_string = "{}"
+  lifecycle { ignore_changes = [secret_string, version_stages] }
+}
+
+# --- Move from Replit: dump bucket and the db-tool task ---------------------
+
+# Dumps hold customer data. Private, encrypted, HTTPS only, versioned (an
+# overwritten or deleted dump can be recovered); kept until removed by hand
+# after the move is final.
+resource "aws_s3_bucket" "migration" {
+  bucket = "eraseai-migration-${local.account}"
+}
+
+resource "aws_s3_bucket_public_access_block" "migration" {
+  bucket                  = aws_s3_bucket.migration.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_ownership_controls" "migration" {
+  bucket = aws_s3_bucket.migration.id
+  rule { object_ownership = "BucketOwnerEnforced" }
+}
+
+resource "aws_s3_bucket_versioning" "migration" {
+  bucket = aws_s3_bucket.migration.id
+  versioning_configuration { status = "Enabled" }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "migration" {
+  bucket = aws_s3_bucket.migration.id
+  rule {
+    apply_server_side_encryption_by_default { sse_algorithm = "AES256" }
+  }
+}
+
+resource "aws_s3_bucket_policy" "migration" {
+  bucket = aws_s3_bucket.migration.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "TLSOnly"
+      Effect    = "Deny"
+      Principal = "*"
+      Action    = "s3:*"
+      Resource  = [aws_s3_bucket.migration.arn, "${aws_s3_bucket.migration.arn}/*"]
+      Condition = { Bool = { "aws:SecureTransport" = "false" } }
+    }]
+  })
+  depends_on = [aws_s3_bucket_public_access_block.migration]
+}
+
+resource "aws_iam_role" "db_tool" {
+  name = "eraseai-db-tool"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ecs-tasks.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+      Condition = { StringEquals = { "aws:SourceAccount" = local.account } }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "db_tool" {
+  name = "read-dumps"
+  role = aws_iam_role.db_tool.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "s3:GetObject"
+      Resource = "${aws_s3_bucket.migration.arn}/*"
+    }]
+  })
+}
+
+resource "aws_cloudwatch_log_group" "db_tool" {
+  name              = "/eraseai/db-tool"
+  retention_in_days = 90
+}
+
+# Image built from infra/v2/restore by the pipeline (tag = hash of that
+# folder); see aws-v2.yml "Database copy tool image".
+variable "db_tool_image" {
+  type    = string
+  default = ""
+}
+
+resource "aws_ecs_task_definition" "db_tool" {
+  count                    = var.db_tool_image == "" ? 0 : 1
+  family                   = "eraseai-db-tool"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = "1024"
+  memory                   = "2048"
+  execution_role_arn       = "arn:aws:iam::${local.account}:role/eraseai-ecs-execution"
+  task_role_arn            = aws_iam_role.db_tool.arn
+  ephemeral_storage { size_in_gib = 50 }
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = "X86_64"
+  }
+  container_definitions = jsonencode([{
+    name        = "db-tool"
+    image       = var.db_tool_image
+    essential   = true
+    command     = ["report"]
+    environment = [{ name = "BUCKET", value = aws_s3_bucket.migration.bucket }]
+    secrets     = [{ name = "DATABASE_URL", valueFrom = aws_secretsmanager_secret.generated["DATABASE_URL"].arn }]
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.db_tool.name
+        awslogs-region        = "ap-southeast-1"
+        awslogs-stream-prefix = "db-tool"
+      }
+    }
+  }])
+}
+
 # --- Outputs -----------------------------------------------------------------
 
 output "db_endpoint" { value = aws_db_instance.main.address }
 output "db_identifier" { value = aws_db_instance.main.identifier }
 output "secret_names" { value = keys(local.generated) }
+output "live_settings_arn" { value = aws_secretsmanager_secret.live_settings.arn }
+output "migration_bucket" { value = aws_s3_bucket.migration.bucket }
+output "db_tool_task_family" { value = "eraseai-db-tool" }
+output "db_tool_log_group" { value = aws_cloudwatch_log_group.db_tool.name }
 
 # --- Pause: keep the database stopped -----------------------------------------
 

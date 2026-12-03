@@ -10,11 +10,23 @@ COPY . .
 # Only the website, the API server and the libraries they use.
 RUN pnpm install --frozen-lockfile \
       --filter "@workspace/api-server..." \
-      --filter "@workspace/eraseai..."
+      --filter "@workspace/eraseai..." \
+      --filter "@workspace/how-it-works-video..." \
+      --filter "@workspace/pitch-video-en..."
 # Website (static files) and API server bundle (it also packs the Chrome
 # extension from ./extension for /api/extension/download).
 RUN PORT=8080 BASE_PATH=/ pnpm --filter @workspace/eraseai run build \
  && pnpm --filter @workspace/api-server run build
+# The two video pages (Replit serves them as their own static services at
+# /how-it-works-video/ and /pitch-video-en/; the Home page embeds the first).
+# Their files go under the website, and _pages/<name>.html makes the server
+# answer /<name>/ with the video's own index.html.
+RUN set -e; web=artifacts/eraseai/dist/public; \
+    for a in how-it-works-video pitch-video-en; do \
+      PORT=8080 BASE_PATH=/$a/ pnpm --filter @workspace/$a run build; \
+      rm -rf "$web/$a"; cp -r "artifacts/$a/dist/public" "$web/$a"; \
+      cp "$web/$a/index.html" "$web/_pages/$a.html"; \
+    done
 
 FROM node:24-bookworm-slim
 WORKDIR /app

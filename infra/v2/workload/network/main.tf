@@ -2,9 +2,12 @@
 # Applied by GitHub Actions (.github/workflows/infra.yml) with the
 # eraseai-github-deploy role; state lives in the account's own bucket.
 #
-#   public  (2 AZ)  ALB, NAT gateway          -> internet gateway
-#   app     (2 AZ)  ECS Fargate tasks         -> NAT gateway
+#   public  (2 AZ)  ALB                       -> internet gateway
+#   app     (2 AZ)  ECS Fargate tasks         -> internet gateway (tasks get a
+#                   public IP; nat_gateway = true routes them through a NAT
+#                   gateway instead, ~US$40/month more)
 #   db      (2 AZ)  RDS                       -> no internet route
+# Inbound to the tasks is still only from the load balancer (security group).
 
 terraform {
   required_version = ">= 1.10"
@@ -46,6 +49,12 @@ variable "paused" {
 variable "cidr" {
   type    = string
   default = "10.20.0.0/16"
+}
+
+variable "nat_gateway" {
+  description = "Route app subnets through a NAT gateway (tasks then need no public IP)"
+  type        = bool
+  default     = false
 }
 
 variable "nat_per_az" {
@@ -117,8 +126,8 @@ resource "aws_subnet" "db" {
 # --- NAT -------------------------------------------------------------------
 
 locals {
-  # No NAT gateway while paused: nothing runs that needs the internet.
-  nat_azs = var.paused ? [] : (var.nat_per_az ? local.azs : [local.azs[0]])
+  # Cost: no NAT gateway unless asked for, and none while paused.
+  nat_azs = (var.paused || !var.nat_gateway) ? [] : (var.nat_per_az ? local.azs : [local.azs[0]])
 }
 
 resource "aws_eip" "nat" {
@@ -156,10 +165,17 @@ resource "aws_route_table" "app" {
   for_each = local.subnets
   vpc_id   = aws_vpc.main.id
   dynamic "route" {
-    for_each = var.paused ? [] : [1]
+    for_each = length(local.nat_azs) > 0 ? [1] : []
     content {
       cidr_block     = "0.0.0.0/0"
       nat_gateway_id = aws_nat_gateway.main[var.nat_per_az ? each.key : local.azs[0]].id
+    }
+  }
+  dynamic "route" {
+    for_each = (!var.paused && !var.nat_gateway) ? [1] : []
+    content {
+      cidr_block = "0.0.0.0/0"
+      gateway_id = aws_internet_gateway.main.id
     }
   }
   tags = { Name = "eraseai-app-${each.key}" }
@@ -244,7 +260,8 @@ resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
   referenced_security_group_id = aws_security_group.alb.id
 }
 
-# Stripe, Resend, Google, ECR, Secrets Manager: HTTPS out through NAT.
+# Stripe, Resend, Google, ECR, Secrets Manager: HTTPS out (internet gateway
+# or NAT gateway, see nat_gateway).
 resource "aws_vpc_security_group_egress_rule" "app_https" {
   security_group_id = aws_security_group.app.id
   description       = "HTTPS to AWS APIs and third-party services"
@@ -332,3 +349,6 @@ output "alb_security_group_id" { value = aws_security_group.alb.id }
 output "app_security_group_id" { value = aws_security_group.app.id }
 output "db_security_group_id" { value = aws_security_group.db.id }
 output "nat_public_ips" { value = [for e in aws_eip.nat : e.public_ip] }
+# Tasks need their own public IP when the app subnets route to the internet
+# gateway directly (no NAT gateway).
+output "app_public_ip" { value = !var.nat_gateway }

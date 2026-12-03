@@ -2,9 +2,18 @@
 # web application firewall for eraseai-prod (checklist items 3 and 5).
 #
 #   https://api.aws.eraseai.ai  ->  ALB (+WAF)  ->  Fargate tasks :8080
+#   https://eraseai.ai (+ www)  ->  same ALB, once var.live is true
 #
 # Paused (var.paused): 0 tasks, and the load balancer, WAF and API DNS record
 # are removed (they cost money while idle); the same code re-creates them.
+#
+# var.live (LIVE in infra/v2/settings.env) is the switch from Replit:
+#   false  eraseai.ai points at Replit; the app runs WITHOUT PUBLIC_BASE_URL,
+#          so it never touches the Stripe webhooks (stripe-replit-sync deletes
+#          managed webhooks whose address differs from its own).
+#   true   eraseai.ai points at the load balancer; PUBLIC_BASE_URL is the
+#          real site, which the pipeline only allows once the database shows
+#          the Stripe webhook already at https://eraseai.ai/api/stripe/webhook.
 
 
 terraform {
@@ -59,8 +68,32 @@ locals {
   edge = data.terraform_remote_state.stack["edge"].outputs
   ecr  = data.terraform_remote_state.stack["ecr"].outputs
 
-  api_host = "api.${local.edge.domain}"
-  site_url = "https://${local.edge.domain}"
+  api_host    = "api.${local.edge.domain}"
+  prod_domain = local.edge.prod_domain
+  prod_url    = "https://${local.edge.prod_domain}"
+}
+
+variable "live" {
+  description = "Serve eraseai.ai from AWS (the switch from Replit)"
+  type        = bool
+  default     = false
+}
+
+# Replit's address for eraseai.ai: where the domain points until live.
+variable "replit_ip" {
+  type    = string
+  default = "34.111.179.208"
+}
+
+# Names inside the eraseai/live-settings JSON secret (the pipeline reads the
+# names, never prints values). Each becomes an environment variable.
+variable "live_setting_keys" {
+  type    = list(string)
+  default = []
+  validation {
+    condition     = alltrue([for k in var.live_setting_keys : can(regex("^[A-Z][A-Z0-9_]*$", k))])
+    error_message = "live-settings names must be UPPER_CASE letters, digits and _."
+  }
 }
 
 # Image tag (git commit SHA) to run: deploy state written by the pipeline
@@ -72,6 +105,8 @@ data "aws_ssm_parameter" "image_tag" {
 locals {
   image_tag = nonsensitive(data.aws_ssm_parameter.image_tag.value)
   running   = !var.paused
+  # Never point eraseai.ai at a load balancer that is not there.
+  serve_prod = var.live && local.running
 }
 
 variable "desired_count" {
@@ -82,7 +117,7 @@ variable "desired_count" {
 
 variable "max_count" {
   type    = number
-  default = 4
+  default = 2
 }
 
 # Secrets Manager entries (eraseai/<NAME>) passed to the container. Only
@@ -100,13 +135,32 @@ data "aws_secretsmanager_secret" "app" {
   name     = "eraseai/${each.key}"
 }
 
+data "aws_secretsmanager_secret" "live_settings" {
+  name = "eraseai/live-settings"
+}
+
+locals {
+  # Set by the platform, never copied from Replit.
+  reserved_names = ["DATABASE_URL", "PORT", "NODE_ENV", "WEB_DIST_DIR", "PUBLIC_BASE_URL", "WEB_BASE_URL", "PUBLIC_WEB_BASE_URL", "REPLIT_DOMAINS"]
+  live_keys = [
+    for k in var.live_setting_keys : k
+    if !contains(local.reserved_names, k) && !startswith(k, "REPL")
+  ]
+  # A Replit value (e.g. SESSION_SECRET) replaces the generated one.
+  generated_keys = [for n in var.secret_names : n if !contains(local.live_keys, n)]
+  container_secrets = concat(
+    [for n in local.generated_keys : { name = n, valueFrom = data.aws_secretsmanager_secret.app[n].arn }],
+    [for k in local.live_keys : { name = k, valueFrom = "${data.aws_secretsmanager_secret.live_settings.arn}:${k}::" }],
+  )
+}
+
 # --- Cluster and logs --------------------------------------------------------
 
 resource "aws_ecs_cluster" "main" {
   name = "eraseai"
   setting {
     name  = "containerInsights"
-    value = "enhanced"
+    value = "enabled"
   }
 }
 
@@ -360,14 +414,14 @@ resource "aws_s3_bucket_policy" "alb_logs" {
 }
 
 resource "aws_lb" "main" {
-  count = local.running ? 1 : 0
+  count                      = local.running ? 1 : 0
   name                       = "eraseai"
   load_balancer_type         = "application"
   internal                   = false
   subnets                    = local.net.public_subnet_ids
   security_groups            = [local.net.alb_security_group_id]
   drop_invalid_header_fields = true
-  idle_timeout               = 120 # 10 MB dataset uploads
+  idle_timeout               = 120   # 10 MB dataset uploads
   enable_deletion_protection = false # removed on pause
   access_logs {
     bucket  = aws_s3_bucket.alb_logs.id
@@ -378,7 +432,7 @@ resource "aws_lb" "main" {
 }
 
 resource "aws_lb_target_group" "app" {
-  count = local.running ? 1 : 0
+  count                = local.running ? 1 : 0
   name                 = "eraseai-app"
   port                 = 8080
   protocol             = "HTTP"
@@ -423,6 +477,32 @@ resource "aws_lb_listener" "https" {
   }
 }
 
+# eraseai.ai and www certificate, added once ACM has issued it (the
+# nameservers must point at Route 53 first).
+resource "aws_lb_listener_certificate" "prod" {
+  count           = local.running && try(local.edge.prod_certificate_status, "") == "ISSUED" ? 1 : 0
+  listener_arn    = aws_lb_listener.https[0].arn
+  certificate_arn = local.edge.prod_certificate_arn
+}
+
+# The website record. One resource, so the switch is one atomic Route 53
+# change (no moment without an answer). Rollback: LIVE=false.
+resource "aws_route53_record" "site" {
+  zone_id = local.edge.prod_zone_id
+  name    = local.prod_domain
+  type    = "A"
+  ttl     = local.serve_prod ? null : 300
+  records = local.serve_prod ? null : [var.replit_ip]
+  dynamic "alias" {
+    for_each = local.serve_prod ? [1] : []
+    content {
+      name                   = aws_lb.main[0].dns_name
+      zone_id                = aws_lb.main[0].zone_id
+      evaluate_target_health = false
+    }
+  }
+}
+
 resource "aws_wafv2_web_acl_association" "alb" {
   count        = local.running ? 1 : 0
   resource_arn = aws_lb.main[0].arn
@@ -447,8 +527,8 @@ resource "aws_ecs_task_definition" "app" {
   family                   = "eraseai-app"
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
-  cpu                      = "1024"
-  memory                   = "2048"
+  cpu                      = "512"
+  memory                   = "1024"
   execution_role_arn       = aws_iam_role.execution.arn
   task_role_arn            = aws_iam_role.task.arn
   runtime_platform {
@@ -462,15 +542,15 @@ resource "aws_ecs_task_definition" "app" {
     essential              = true
     readonlyRootFilesystem = false
     portMappings           = [{ containerPort = 8080, protocol = "tcp" }]
-    environment = [
+    environment = concat([
       { name = "NODE_ENV", value = "production" },
       { name = "PORT", value = "8080" },
-      { name = "PUBLIC_BASE_URL", value = local.site_url },
-      { name = "WEB_BASE_URL", value = local.site_url },
-    ]
-    secrets = [
-      for n in var.secret_names : { name = n, valueFrom = data.aws_secretsmanager_secret.app[n].arn }
-    ]
+      # Links in e-mails always go to the real site.
+      { name = "WEB_BASE_URL", value = local.prod_url },
+      ], var.live ? [
+      { name = "PUBLIC_BASE_URL", value = local.prod_url },
+    ] : [])
+    secrets = local.container_secrets
     logConfiguration = {
       logDriver = "awslogs"
       options = {
@@ -494,7 +574,7 @@ resource "aws_ecs_service" "app" {
   network_configuration {
     subnets          = local.net.app_subnet_ids
     security_groups  = [local.net.app_security_group_id]
-    assign_public_ip = false
+    assign_public_ip = try(local.net.app_public_ip, false)
   }
 
   dynamic "load_balancer" {
@@ -543,6 +623,8 @@ resource "aws_appautoscaling_policy" "cpu" {
 # --- Outputs -----------------------------------------------------------------
 
 output "api_url" { value = "https://${local.api_host}" }
+output "live" { value = local.serve_prod }
+output "site_target" { value = local.serve_prod ? "aws-load-balancer" : "replit ${var.replit_ip}" }
 output "image_tag" { value = local.image_tag }
 output "alb_dns_name" { value = try(aws_lb.main[0].dns_name, "") }
 output "alb_arn_suffix" { value = try(aws_lb.main[0].arn_suffix, "") }
