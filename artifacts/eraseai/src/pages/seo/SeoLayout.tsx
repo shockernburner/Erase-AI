@@ -96,11 +96,11 @@ export function SeoFooter() {
                 +65 8243 0739
               </a>
               <a
-                href="mailto:director@vantward.com"
+                href="mailto:founder@eraseai.ai"
                 className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
               >
                 <Mail className="w-4 h-4 text-primary" />
-                director@vantward.com
+                founder@eraseai.ai
               </a>
             </div>
           </div>

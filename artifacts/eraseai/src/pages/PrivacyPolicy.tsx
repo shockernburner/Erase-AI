@@ -45,7 +45,7 @@ export default function PrivacyPolicy({ onBack, onViewTerms }: { onBack: () => v
               Vantward Solutions Pte. Ltd. is the data controller responsible for your personal data. For any data protection inquiries, please contact:
             </p>
             <ul className="list-disc pl-6 space-y-2 text-muted-foreground mt-3">
-              <li>Email: director@vantward.com</li>
+              <li>Email: founder@eraseai.ai</li>
               <li>WhatsApp: +65 8243 0739</li>
               <li>Address: 68 Circular Road #02-01, Singapore 049422</li>
             </ul>
@@ -191,7 +191,7 @@ export default function PrivacyPolicy({ onBack, onViewTerms }: { onBack: () => v
               <a href="/deleteprofile" className="text-primary hover:text-primary/80 font-medium">
                 eraseai.ai/deleteprofile
               </a>{" "}
-              or contact us at director@vantward.com. We will respond to your request within 30 days.
+              or contact us at founder@eraseai.ai. We will respond to your request within 30 days.
             </p>
           </section>
 
@@ -239,7 +239,7 @@ export default function PrivacyPolicy({ onBack, onViewTerms }: { onBack: () => v
               <strong className="text-foreground">Vantward Solutions Pte. Ltd.</strong><br />
               68 Circular Road #02-01, Singapore 049422<br />
               Registration No. 202606980C<br />
-              Email: director@vantward.com | WhatsApp: +65 8243 0739
+              Email: founder@eraseai.ai | WhatsApp: +65 8243 0739
             </p>
           </section>
         </div>

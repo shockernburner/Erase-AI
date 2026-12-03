@@ -2,7 +2,7 @@
 
 **Maps to:** 12-slide investor deck (Problem+Why Now combined; Ask+Close combined)  
 **Target time:** 8–10 minutes + demo + Q&A · ~145 wpm  
-**Founder:** Firdous Mahmood · director@vantward.com · eraseai.ai
+**Founder:** Firdous Mahmood · founder@eraseai.ai · eraseai.ai
 
 ---
 

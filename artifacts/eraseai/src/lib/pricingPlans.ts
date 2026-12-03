@@ -49,7 +49,7 @@ export const PRICING_TIERS: PricingTier[] = [
     description: "Anyone, no account needed",
     paidBy: "No payment",
     forYou: [
-      { text: "Chrome: every message to ChatGPT, Claude and Gemini checked on your device, no limit" },
+      { text: "Chrome: every message to ChatGPT, Claude, Gemini and Replit checked on your device, no limit" },
       { text: "See what was found, then cancel or send" },
       { text: "Android app: free trial, 7 days or 25 messages" },
       { text: "Web dashboard: 7-day trial with 25 scans" },
@@ -144,7 +144,7 @@ export const PRICING_TIERS: PricingTier[] = [
       { text: "Company-wide policies and custom detection rules", soon: true },
       { text: "Send events to your security tools (SIEM: Splunk, Microsoft Sentinel)", soon: true },
       { text: "Compliance reporting and audit", soon: true },
-      { text: "Private deployment, on-premises or in your own cloud" },
+      { text: "Custom deployment on request" },
       { text: "Data residency and custom retention" },
       { text: "Dataset governance and machine unlearning" },
       { text: "Data processing agreement, security review support, dedicated account manager and SLA" },

@@ -107,5 +107,5 @@ export const PLAN_FEATURE_KEYS = ["f1", "f2", "f3", "f4", "f5"];
 export const CONTACT = {
   whatsappLabel: "+65 8243 0739",
   whatsappUrl: "https://wa.me/6582430739",
-  email: "director@vantward.com",
+  email: "founder@eraseai.ai",
 };

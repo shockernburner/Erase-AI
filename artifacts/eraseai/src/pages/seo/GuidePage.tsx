@@ -123,7 +123,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
         <div className="my-12 rounded-2xl border border-primary/20 bg-primary/5 px-6 py-8 text-center">
           <h2 className="text-xl font-bold text-foreground mb-2">Check every message before it reaches AI</h2>
           <p className="text-muted-foreground mb-6">
-            EraseAI stops API keys, passwords, card numbers and personal data in ChatGPT, Claude and Gemini. Free in Chrome, no account needed.
+            EraseAI stops API keys, passwords, card numbers and personal data in ChatGPT, Claude, Gemini and Replit. Free in Chrome, no account needed.
           </p>
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
             <AddToChromeButton placement={`learn-${guide.slug}`} />

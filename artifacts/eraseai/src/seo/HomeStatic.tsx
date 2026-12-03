@@ -11,18 +11,21 @@ import { CHROME_STORE_URL, PLAY_STORE_URL } from "./site";
 const s = en.story;
 const plans = s.plans as unknown as Record<string, Record<string, string>>;
 
-export function HomeStatic() {
+/** embedded: shown inside the live film page (which already has its own H1), so the title is an H2 there. */
+export function HomeStatic({ embedded = false }: { embedded?: boolean }) {
+  const Title = embedded ? "h2" : "h1";
+  const Wrap = embedded ? "article" : "main";
   return (
-    <div className="min-h-screen bg-[#03060c] text-white">
-      <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+    <div className={embedded ? "text-white" : "min-h-screen bg-[#03060c] text-white"}>
+      <Wrap className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
         <p className="text-sm font-semibold uppercase tracking-widest text-cyan-300">EraseAI</p>
-        <h1 className="mt-4 font-display text-4xl font-extrabold sm:text-6xl">
+        <Title className="mt-4 font-display text-4xl font-extrabold sm:text-6xl">
           {s.start.title} {s.start.titleAccent}
-        </h1>
+        </Title>
         <p className="mt-6 text-lg leading-relaxed text-white/75">
-          EraseAI is an AI firewall and AI data loss prevention (AI DLP) tool. It checks what you are about to send to ChatGPT, Claude, Gemini and
-          other AI, and stops names, card numbers, API keys, passwords and private files before they leave your device, in prompts and in
-          attachments. {s.brand.c0} {s.brand.c1}
+          EraseAI Firewall is an AI firewall and AI data loss prevention (AI DLP) tool. It checks what you are about to send to ChatGPT, Claude,
+          Gemini and other AI (and Replit, in Chrome), and stops names, card numbers, API keys, passwords and private files before they are sent, in prompts and in attachments. The free
+          Chrome extension checks on your device; with an account, text is checked by the EraseAI API over HTTPS. {s.brand.c0} {s.brand.c1}
         </p>
         <p className="mt-6 flex flex-wrap gap-3">
           <a href={CHROME_STORE_URL} className="rounded-full bg-cyan-400 px-6 py-3 text-sm font-bold text-slate-950">{s.start.chrome}</a>
@@ -78,7 +81,7 @@ export function HomeStatic() {
             </section>
           ))}
         </div>
-        <p className="mt-4 text-white/75">The Chrome extension is free: every message to ChatGPT, Claude and Gemini is checked on your device, with no limit and no account.</p>
+        <p className="mt-4 text-white/75">The Chrome extension is free: every message to ChatGPT, Claude, Gemini and Replit is checked on your device, with no limit and no account.</p>
 
         <h2 className="mt-14 font-display text-2xl font-bold">Learn about AI data security</h2>
         <ul className="mt-4 list-disc space-y-1 pl-6">
@@ -102,7 +105,7 @@ export function HomeStatic() {
           <a href="/terms">{s.start.terms}</a>
           <a href="/license">{s.start.license}</a>
         </p>
-      </main>
+      </Wrap>
     </div>
   );
 }

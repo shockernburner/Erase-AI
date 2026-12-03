@@ -69,7 +69,7 @@ router.post("/account/deletion-request", async (req: Request, res: Response) => 
     });
   } catch (err) {
     logger.error({ err }, "Account deletion request failed");
-    res.status(500).json({ error: "Failed to process deletion request. Please try again or email director@vantward.com." });
+    res.status(500).json({ error: "Failed to process deletion request. Please try again or email founder@eraseai.ai." });
   }
 });
 
@@ -87,7 +87,7 @@ router.delete("/account", async (req: Request, res: Response) => {
     const userId = (req.user as { id: string }).id;
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
     if (user && isProtectedAccount(user)) {
-      res.status(403).json({ error: "This account cannot be deleted through self-serve. Contact director@vantward.com." });
+      res.status(403).json({ error: "This account cannot be deleted through self-serve. Contact founder@eraseai.ai." });
       return;
     }
 

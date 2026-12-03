@@ -24,7 +24,7 @@ const AI_SITES = [
 export default function ExtensionWelcomePage() {
   useSeoMeta({
     title: "Welcome to EraseAI Firewall — you're protected",
-    description: "EraseAI Firewall checks every message to ChatGPT, Claude and Gemini on your device. Try it with a safe example key.",
+    description: "EraseAI Firewall checks every message to ChatGPT, Claude, Gemini and Replit on your device. Try it with a safe example key.",
     url: "https://eraseai.ai/ai-firewall/welcome",
   });
   useNoIndex();
@@ -55,7 +55,7 @@ export default function ExtensionWelcomePage() {
         You're protected. See it work in 30 seconds.
       </h1>
       <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-        EraseAI Firewall now checks every message you send to ChatGPT, Claude and Gemini, on this device, with no
+        EraseAI Firewall now checks every message you send to ChatGPT, Claude, Gemini and Replit, on this device, with no
         account and no limit. Try it with a safe example key.
       </p>
 

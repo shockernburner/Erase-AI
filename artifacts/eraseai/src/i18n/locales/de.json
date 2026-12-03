@@ -113,7 +113,7 @@
     "pricingProF2": "API: 10.000 Anfragen pro Monat",
     "pricingProF3": "Prüfungen in die Apps Ihrer Organisation einbauen",
     "pricingEntF1": "Alles aus Teams/Familie, für jede Größe",
-    "pricingEntF2": "Compliance-Berichte und private Bereitstellung",
+    "pricingEntF2": "Compliance-Berichte und individuelle Bereitstellung auf Anfrage",
     "pricingEntF3": "Dedizierter Support und SLA",
     "pricingCtaFree": "Kostenlos starten",
     "pricingCtaPersonal": "Jetzt schützen",
@@ -124,7 +124,7 @@
     "contactWhatsapp": "WhatsApp",
     "contactEmail": "E-Mail",
     "contactWhatsappNumber": "+65 8243 0739",
-    "contactEmailAddress": "director@vantward.com",
+    "contactEmailAddress": "founder@eraseai.ai",
     "finalTagline": "KI vergessen lassen. KI fair machen. KI zu Ihrer machen.",
     "skip": "Überspringen",
     "whatBringsYou": "Was bringt Sie hierher?",
@@ -1766,7 +1766,8 @@
       "previous": "Zurück",
       "next": "Weiter",
       "chapters": "Kapitel",
-      "learn": "Ratgeber"
+      "learn": "Ratgeber",
+      "readText": "Als Text lesen"
     },
     "chapters": {
       "headlines": "Schlagzeilen",
@@ -1873,7 +1874,7 @@
       "personal": {
         "name": "Personal",
         "tagline": "Browser-Erweiterung + Android-App",
-        "f1": "Jede Nachricht an ChatGPT, Claude und Gemini wird vor dem Senden geprüft",
+        "f1": "Jede Nachricht an ChatGPT, Claude und Gemini (und Replit in Chrome) wird vor dem Senden geprüft",
         "f2": "Bereinigen & Senden mit einem Klick",
         "f3": "Auch Dateien und Screenshots werden geprüft",
         "f4": "Android: Schutz bleibt in KI-Apps aktiv",
@@ -1901,7 +1902,7 @@
         "name": "Enterprise",
         "tagline": "Banken, Kanzleien, Gesundheitswesen, Behörden",
         "f1": "Beliebig viele Personen",
-        "f2": "Private Bereitstellung, vor Ort oder in Ihrer Cloud",
+        "f2": "Individuelle Bereitstellung auf Anfrage",
         "f3": "Datenresidenz und individuelle Aufbewahrung",
         "f4": "Datensatz-Governance und Machine Unlearning",
         "f5": "AVV, SLA und persönlicher Account Manager"

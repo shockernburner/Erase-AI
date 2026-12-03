@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { BookOpen, ChevronDown, ChevronUp, Mail, Mouse } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, FileText, Mail, Mouse, X } from "lucide-react";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import AuthForm from "@/components/AuthForm";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -21,6 +21,7 @@ import { StartScene } from "@/components/landing/StartScene";
 import { FeaturePip, hasPip, type PipPlan } from "@/components/landing/FeaturePip";
 import { CONTACT, LANDING_PLANS } from "@/components/landing/landingData";
 import { trackStoreClick } from "@/lib/analytics";
+import { HomeStatic } from "@/seo/HomeStatic";
 
 // The public homepage plays like a film: the page itself never scrolls.
 // Scrolling (wheel, swipe, arrow keys) moves to the next frame in place and
@@ -60,11 +61,13 @@ export default function PublicLanding({ previewPlan }: { previewPlan?: PricingTi
   const reduce = useReducedMotion();
   const { t } = useTranslation();
   const [auth, setAuth] = useState<null | "login" | "signup">(null);
+  // The whole story as plain text: for readers who prefer it, screen readers and search engines (the film shows one frame at a time).
+  const [textOpen, setTextOpen] = useState(false);
   // Plan picked before signing up; after sign-up the app opens checkout on it.
   const [chosenPlan, setChosenPlan] = useState<PricingTierId | null>(() => peekPricingFocus());
   const [pip, setPip] = useState<PipPlan | null>(() => (previewPlan && hasPip(previewPlan) ? previewPlan : null));
   const startAt = useMemo(() => initialFrame(previewPlan), [previewPlan]);
-  const { index, direction, goTo, step } = useSceneNavigation(FRAMES.length, { initial: startAt, paused: auth !== null });
+  const { index, direction, goTo, step } = useSceneNavigation(FRAMES.length, { initial: startAt, paused: auth !== null || textOpen });
   const frame = FRAMES[index];
   const scene = SCENES[frame.scene];
   const baseUrl = import.meta.env.BASE_URL;
@@ -170,6 +173,10 @@ export default function PublicLanding({ previewPlan }: { previewPlan?: PricingTi
             <BookOpen className="h-4 w-4" />
             {t("story.nav.learn")}
           </a>
+          <button onClick={() => setTextOpen(true)} className="hidden items-center gap-1.5 text-sm font-medium text-white/70 hover:text-white sm:flex" aria-controls="story-text" aria-expanded={textOpen}>
+            <FileText className="h-4 w-4" />
+            {t("story.nav.readText", "Read as text")}
+          </button>
           <a href={`${baseUrl}contact`} className="hidden items-center gap-1.5 text-sm font-medium text-white/70 hover:text-white sm:flex">
             <Mail className="h-4 w-4" />
             {t("story.nav.contact")}
@@ -202,6 +209,14 @@ export default function PublicLanding({ previewPlan }: { previewPlan?: PricingTi
           </motion.section>
         </AnimatePresence>
       </main>
+
+      {/* Text version: always in the page, opened by "Read as text". */}
+      <div id="story-text" hidden={!textOpen} role="dialog" aria-modal="true" aria-label={t("story.nav.readText", "Read as text")} className="fixed inset-0 z-50 overflow-y-auto bg-[#03060c]">
+        <button onClick={() => setTextOpen(false)} aria-label={t("story.pip.close")} className="fixed right-4 top-4 z-10 rounded-full border border-white/15 bg-white/5 p-2 text-white/80 backdrop-blur hover:text-white">
+          <X className="h-5 w-5" />
+        </button>
+        <HomeStatic embedded />
+      </div>
 
       {/* Scroll cue on the first frame */}
       <AnimatePresence>

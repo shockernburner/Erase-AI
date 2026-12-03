@@ -1,5 +1,9 @@
 # YouTube pack: two videos to test (2026-11-22)
 
+> Videos and audio (`.mp4`, `.mp3`, `.wav`) are not in Git (see `.gitignore`); the owner keeps the originals locally
+> (`eraseai-youtube-media-2026-11-27.zip`). Thumbnails, captions and build scripts stay in the repo; the build scripts
+> can regenerate everything.
+
 Files are in `files/` (the final videos, with narration and music) and `audio/`. Rebuild with `build/` (see the end). No video here promises or can promise "viral": these are built to be tested, with two thumbnails to A/B.
 
 ## What I took from the advice you pasted, and what I left out
@@ -45,7 +49,7 @@ What you see:
 How it works: the check runs on your device by default, with no proxy in the middle. It is not a VPN. It uses rules (patterns and validators such as the card-number checksum), so it can miss things and flag harmless text. You always decide.
 
 Try it free on Chrome (the Android app has a free trial): https://eraseai.ai/ai-firewall?utm_source=youtube&utm_medium=video&utm_campaign=paste_test
-For teams: a free 30-day pilot for up to 10 people. Write to director@vantward.com
+For teams: a free 30-day pilot for up to 10 people. Write to founder@eraseai.ai
 
 Narration and music are AI-generated (ElevenLabs). Vee is the Vantward mascot.
 Made by Vantward Solutions Pte. Ltd., Singapore.
@@ -88,7 +92,7 @@ Statistic: one vendor's analysis of about 22 million enterprise AI prompts in 20
 I build EraseAI Firewall, a check at the Send button. It runs on your device by default, with no proxy in the middle, and it is not a VPN. It uses rules, so it can miss things and flag harmless text; a person always decides. On paid plans it also reads attached files and offers Sanitize & Send.
 
 Try it free on Chrome: https://eraseai.ai/ai-firewall?utm_source=youtube&utm_medium=video&utm_campaign=three_ways
-For teams: a free 30-day pilot for up to 10 people. director@vantward.com
+For teams: a free 30-day pilot for up to 10 people. founder@eraseai.ai
 
 Narration and music are AI-generated (ElevenLabs). Vee is the Vantward mascot.
 Made by Vantward Solutions Pte. Ltd., Singapore.

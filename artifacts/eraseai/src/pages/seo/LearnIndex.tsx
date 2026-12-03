@@ -72,7 +72,7 @@ export default function LearnIndex() {
 
       <div className="rounded-2xl border border-primary/20 bg-primary/5 px-6 py-8 text-center">
         <h2 className="text-xl font-bold text-foreground mb-2">Put the guides into practice</h2>
-        <p className="text-muted-foreground mb-6">EraseAI checks every message to ChatGPT, Claude and Gemini before it is sent. Free in Chrome.</p>
+        <p className="text-muted-foreground mb-6">EraseAI checks every message to ChatGPT, Claude, Gemini and Replit before it is sent. Free in Chrome.</p>
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <AddToChromeButton placement="learn-index" />
           <GetAndroidLink placement="learn-index" />

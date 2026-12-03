@@ -130,7 +130,7 @@ _Each is gated on milestones. None is in the base-case revenue._
 ## Slide 14: Let us talk
 **Firdous Mahmood, founder.**
 
-- director@vantward.com   ·   +65 8243 0739
+- founder@eraseai.ai   ·   +65 8243 0739
 - https://eraseai.ai
 - Vantward Solutions Pte. Ltd.  ·  Reg. No. 202606980C
 - 68 Circular Road #02-01, Singapore 049422

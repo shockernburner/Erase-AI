@@ -100,7 +100,7 @@ const OFFERS: {
     title: "Firewall for enterprise",
     price: "Contact us for pricing",
     paidBy: "Your organization pays",
-    summary: "Any number of people, rollout by your IT team, private deployment, data residency and an SLA.",
+    summary: "Any number of people, rollout by your IT team, custom deployment on request, data residency and an SLA.",
   },
 ];
 
@@ -133,7 +133,7 @@ function InstallProtection({
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-foreground">Chrome extension</h3>
-                  <p className="text-xs text-muted-foreground">ChatGPT, Claude, Gemini · free checks, no limit</p>
+                  <p className="text-xs text-muted-foreground">ChatGPT, Claude, Gemini, Replit · free checks, no limit</p>
                 </div>
               </div>
               <p className="mb-4 text-sm text-muted-foreground">

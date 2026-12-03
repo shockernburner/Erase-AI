@@ -1,0 +1,595 @@
+{
+ "workbook": {
+  "fx": 1.3,
+  "price": 7,
+  "personal_price": 5,
+  "logo_churn": 0.015,
+  "expansion": 0.01,
+  "personal_churn": 0.03,
+  "load": 1.15,
+  "inflation": 0.04,
+  "multiplier": 1,
+  "cloud": 0.06,
+  "contingency": 0.08,
+  "start": "2027-03-01",
+  "legal": 2500,
+  "pentest_year": 20000,
+  "tools": 150,
+  "desk": 400,
+  "new_accounts": [
+   1,
+   3,
+   5,
+   8,
+   12,
+   16,
+   20,
+   24,
+   26,
+   28
+  ],
+  "seats_per_new": [
+   15,
+   30,
+   60,
+   100,
+   160
+  ],
+  "personal_adds": [
+   2,
+   10,
+   30,
+   60,
+   100
+  ],
+  "marketing": [
+   24000,
+   60000,
+   144000,
+   300000,
+   480000
+  ],
+  "infra": [
+   1000,
+   1500,
+   2000,
+   2500,
+   3000
+  ],
+  "audits": {
+   "15": 45000,
+   "27": 30000
+  },
+  "hires": [
+   [
+    "Founder / CEO",
+    1,
+    11500
+   ],
+   [
+    "Detection & browser engineer",
+    1,
+    9500
+   ],
+   [
+    "Android & mobile engineer",
+    4,
+    8500
+   ],
+   [
+    "Enterprise platform engineer (SSO, SCIM, audit)",
+    5,
+    9500
+   ],
+   [
+    "Partnerships & sales lead (SG/HK)",
+    9,
+    9000
+   ],
+   [
+    "Customer success & solutions engineer",
+    12,
+    7500
+   ],
+   [
+    "Security & compliance lead",
+    13,
+    11000
+   ],
+   [
+    "Detection / ML engineer #2",
+    16,
+    11000
+   ],
+   [
+    "Sales exec #2 (SEA)",
+    19,
+    9000
+   ],
+   [
+    "Android engineer #2",
+    20,
+    8500
+   ],
+   [
+    "Marketing & content",
+    18,
+    6500
+   ],
+   [
+    "Finance & ops (part-time)",
+    12,
+    2500
+   ],
+   [
+    "Engineering lead",
+    24,
+    16000
+   ],
+   [
+    "Customer success #2",
+    25,
+    7500
+   ],
+   [
+    "Platform engineer #2",
+    26,
+    9500
+   ],
+   [
+    "Sales exec #3",
+    30,
+    9000
+   ],
+   [
+    "Detection researcher #3",
+    30,
+    11500
+   ],
+   [
+    "Solutions architect",
+    33,
+    10500
+   ],
+   [
+    "Sales exec #4 (APAC)",
+    36,
+    9500
+   ],
+   [
+    "Customer success #3",
+    37,
+    7500
+   ],
+   [
+    "Mobile/OEM integration engineer",
+    38,
+    10500
+   ],
+   [
+    "Platform engineer #3",
+    40,
+    9500
+   ],
+   [
+    "Sales exec #5",
+    42,
+    9500
+   ],
+   [
+    "Detection researcher #4",
+    44,
+    11500
+   ],
+   [
+    "Customer success #4",
+    46,
+    7500
+   ],
+   [
+    "Product manager",
+    36,
+    12000
+   ],
+   [
+    "Sales exec #6",
+    48,
+    9500
+   ],
+   [
+    "Platform engineer #4",
+    50,
+    9500
+   ],
+   [
+    "Solutions architect #2",
+    52,
+    10500
+   ],
+   [
+    "Customer success #5",
+    54,
+    7500
+   ],
+   [
+    "Detection researcher #5",
+    56,
+    11500
+   ],
+   [
+    "Sales exec #7",
+    57,
+    9500
+   ]
+  ],
+  "rounds": [
+   [
+    "Pre-seed (two tranches: S$690k at close, S$460k on milestones by month 7)",
+    1,
+    1150000.0
+   ],
+   [
+    "Seed",
+    15,
+    3000000
+   ],
+   [
+    "Series A",
+    30,
+    5000000
+   ]
+  ]
+ },
+ "cost_terms": {
+  "cloud": 0.06,
+  "contingency": 0.08,
+  "legal_per_month": 2500,
+  "pentest_per_month": 1666.6666666666667
+ },
+ "plan": {
+  "fx": 1.3,
+  "core_multiplier": 1.5,
+  "sector_price": 3.0,
+  "sector_attach": {
+   "1": 0.0,
+   "2": 0.1,
+   "3": 0.18,
+   "4": 0.26,
+   "5": 0.35
+  },
+  "rom_fee": 0.6,
+  "rom_devices": {
+   "1": 0,
+   "2": 0,
+   "3": 500000,
+   "4": 2000000,
+   "5": 8000000
+  },
+  "gateway": {
+   "1": [
+    0,
+    0
+   ],
+   "2": [
+    0,
+    0
+   ],
+   "3": [
+    0,
+    0
+   ],
+   "4": [
+    2,
+    400000
+   ],
+   "5": [
+    6,
+    500000
+   ]
+  },
+  "gateway_hosting": 0.08,
+  "api_subs_m60": 400,
+  "api_price": 19.0,
+  "marketing_multiplier": {
+   "1": 1,
+   "2": 1,
+   "3": 2,
+   "4": 2,
+   "5": 2
+  },
+  "extra_roles": [
+   [
+    "Sector detection engineer",
+    14,
+    10000
+   ],
+   [
+    "Sector detection engineer",
+    18,
+    10000
+   ],
+   [
+    "Sector detection engineer",
+    22,
+    10000
+   ],
+   [
+    "Sector detection engineer",
+    26,
+    10000
+   ],
+   [
+    "Sector detection engineer",
+    32,
+    10000
+   ],
+   [
+    "Sector detection engineer",
+    40,
+    10000
+   ],
+   [
+    "OEM / mobile integration engineer",
+    24,
+    11000
+   ],
+   [
+    "OEM / mobile integration engineer",
+    26,
+    11000
+   ],
+   [
+    "OEM / mobile integration engineer",
+    28,
+    11000
+   ],
+   [
+    "OEM / mobile integration engineer",
+    36,
+    11000
+   ],
+   [
+    "OEM / mobile integration engineer",
+    40,
+    11000
+   ],
+   [
+    "OEM / mobile integration engineer",
+    44,
+    11000
+   ],
+   [
+    "Organisation-wide platform engineer",
+    30,
+    10500
+   ],
+   [
+    "Organisation-wide platform engineer",
+    34,
+    10500
+   ],
+   [
+    "Organisation-wide platform engineer",
+    38,
+    10500
+   ],
+   [
+    "Organisation-wide platform engineer",
+    42,
+    10500
+   ],
+   [
+    "Organisation-wide platform engineer",
+    46,
+    10500
+   ],
+   [
+    "Organisation-wide platform engineer",
+    50,
+    10500
+   ],
+   [
+    "Compliance and privacy counsel",
+    24,
+    12000
+   ],
+   [
+    "Compliance and privacy counsel",
+    36,
+    12000
+   ],
+   [
+    "Compliance and privacy counsel",
+    48,
+    12000
+   ],
+   [
+    "OEM, carrier and partner sales",
+    20,
+    11000
+   ],
+   [
+    "OEM, carrier and partner sales",
+    26,
+    11000
+   ],
+   [
+    "OEM, carrier and partner sales",
+    32,
+    11000
+   ],
+   [
+    "OEM, carrier and partner sales",
+    38,
+    11000
+   ],
+   [
+    "OEM, carrier and partner sales",
+    44,
+    11000
+   ],
+   [
+    "OEM, carrier and partner sales",
+    48,
+    11000
+   ],
+   [
+    "OEM, carrier and partner sales",
+    52,
+    11000
+   ],
+   [
+    "OEM, carrier and partner sales",
+    56,
+    11000
+   ],
+   [
+    "Customer success",
+    20,
+    7500
+   ],
+   [
+    "Customer success",
+    28,
+    7500
+   ],
+   [
+    "Customer success",
+    36,
+    7500
+   ],
+   [
+    "Customer success",
+    44,
+    7500
+   ],
+   [
+    "Customer success",
+    50,
+    7500
+   ],
+   [
+    "Customer success",
+    56,
+    7500
+   ],
+   [
+    "Solutions architect",
+    34,
+    10500
+   ],
+   [
+    "Solutions architect",
+    42,
+    10500
+   ],
+   [
+    "Solutions architect",
+    50,
+    10500
+   ],
+   [
+    "Solutions architect",
+    58,
+    10500
+   ],
+   [
+    "Marketing",
+    24,
+    7000
+   ],
+   [
+    "Marketing",
+    36,
+    7000
+   ],
+   [
+    "Marketing",
+    46,
+    7000
+   ],
+   [
+    "Marketing",
+    54,
+    7000
+   ],
+   [
+    "Finance, HR and operations",
+    26,
+    8000
+   ],
+   [
+    "Finance, HR and operations",
+    38,
+    8000
+   ],
+   [
+    "Finance, HR and operations",
+    50,
+    8000
+   ],
+   [
+    "Finance, HR and operations",
+    58,
+    8000
+   ],
+   [
+    "CFO",
+    40,
+    18000
+   ],
+   [
+    "Product and design",
+    28,
+    11000
+   ],
+   [
+    "Product and design",
+    36,
+    11000
+   ],
+   [
+    "Product and design",
+    44,
+    11000
+   ],
+   [
+    "Product and design",
+    52,
+    11000
+   ]
+  ],
+  "round_months": [
+   1,
+   15,
+   30
+  ],
+  "round_names": [
+   "Pre-seed",
+   "Seed",
+   "Series A"
+  ],
+  "preseed_usd": 884615.3846153846,
+  "founder_salary_sgd": 11500,
+  "preseed_pre_usd": 2307692.3076923075,
+  "preseed_tranches": [
+   [
+    1,
+    0.6
+   ],
+   [
+    7,
+    0.4
+   ]
+  ],
+  "seed_pre_usd": 14000000,
+  "a_arr_multiple": 30,
+  "pool_post": {
+   "Seed": 0.1,
+   "Series A": 0.12
+  },
+  "founder_shares": 10000000,
+  "buffer_months": 9,
+  "round_step": 500000
+ }
+}

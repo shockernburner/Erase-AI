@@ -11,8 +11,8 @@ for them, and open a PR only when asked.
 
 ## 1. Company and product
 
-- **Vantward Solutions Pte. Ltd.**, Singapore. Reg. No. 202606980C. 68 Circular Road #02-01, Singapore 049422. Director's contact (public, on the store
-  listing and site footer): director@vantward.com, +65 8243 0739. Site: https://eraseai.ai. Bootstrapped, live, not a pre-product.
+- **Vantward Solutions Pte. Ltd.**, Singapore. Reg. No. 202606980C. 68 Circular Road #02-01, Singapore 049422. Public contact for EraseAI (site, store listings,
+  investor material): founder@eraseai.ai, +65 8243 0739. Vantward's own material (letterhead, Vantward page) keeps director@vantward.com. Site: https://eraseai.ai. Bootstrapped, live, not a pre-product.
 - **Product: EraseAI Firewall.** Checks what you are about to send to ChatGPT, Claude, Gemini (and Replit on Chrome) and holds the message if it finds
   personal data, card numbers, passwords or API keys. You choose: Cancel, Sanitize & Send, or Send Anyway.
 - **Detection is rules-based** (patterns plus validators such as the Luhn checksum). Never say "AI detection". It can miss things and flag harmless text; say so.

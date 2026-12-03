@@ -505,11 +505,11 @@ export default function PricingPage({ onBack, embedded = false }: PricingPagePro
               </div>
               <p className="mb-6 text-sm text-muted-foreground">Enterprise is priced for your organization, and teams of more than 10 are set up with you. Your organization pays; your people sign in with their work email and are covered on Chrome and Android. Contact the EraseAI team to get started.</p>
               <div className="mb-6 space-y-3">
-                <a href="mailto:director@vantward.com" className="flex items-center gap-3 rounded-xl border border-border/30 bg-muted/20 p-4 transition-colors hover:bg-muted/30">
+                <a href="mailto:founder@eraseai.ai" className="flex items-center gap-3 rounded-xl border border-border/30 bg-muted/20 p-4 transition-colors hover:bg-muted/30">
                   <Mail className="h-5 w-5 shrink-0 text-primary" />
                   <div>
                     <p className="mb-0.5 text-xs text-muted-foreground">Email</p>
-                    <p className="text-sm font-mono text-foreground">director@vantward.com</p>
+                    <p className="text-sm font-mono text-foreground">founder@eraseai.ai</p>
                   </div>
                 </a>
                 <a href="https://wa.me/6582430739" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl border border-border/30 bg-muted/20 p-4 transition-colors hover:bg-muted/30">

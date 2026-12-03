@@ -31,7 +31,7 @@ export function Close() {
           animate={phase >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.8 }}>
           <p className="text-[2.5vw] text-white font-mono">eraseai.ai</p>
-          <p className="text-[1.8vw] text-gray-400 font-mono">director@vantward.com</p>
+          <p className="text-[1.8vw] text-gray-400 font-mono">founder@eraseai.ai</p>
         </motion.div>
 
         <motion.p className="text-[1vw] text-gray-600 mt-16"

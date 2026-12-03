@@ -175,7 +175,7 @@ router.get("/pricing", (_req: Request, res: Response) => {
           "Contact us for pricing",
           "Paid by your organization; everything in Teams/Family, any size",
           "Unlimited rows and API keys",
-          "Compliance reporting and private deployment",
+          "Compliance reporting and custom deployment on request",
           "Dedicated support, SLA and data processing agreement",
           "Custom data retention",
         ],

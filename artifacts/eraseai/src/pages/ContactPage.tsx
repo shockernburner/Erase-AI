@@ -77,8 +77,8 @@ export default function ContactPage({ onBack }: { onBack: () => void }) {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-foreground">{t("contact.email")}</p>
-                  <a href="mailto:director@vantward.com" className="text-sm text-primary hover:text-primary/80 transition-colors">
-                    director@vantward.com
+                  <a href="mailto:founder@eraseai.ai" className="text-sm text-primary hover:text-primary/80 transition-colors">
+                    founder@eraseai.ai
                   </a>
                 </div>
               </div>

@@ -118,7 +118,7 @@ export function ManagedRolloutPanel() {
           <p>
             <span className="text-foreground">A seat is one person (one email), not one PC.</span> Someone on three PCs uses one seat.
             Once every seat is taken, the next person is refused. Self-serve Teams covers 3 to 10 people; for more, use{" "}
-            <a className="underline" href="mailto:director@vantward.com?subject=EraseAI%20Enterprise%20seats">contact us</a> and we set up the seats by invoice.
+            <a className="underline" href="mailto:founder@eraseai.ai?subject=EraseAI%20Enterprise%20seats">contact us</a> and we set up the seats by invoice.
           </p>
         </div>
         <div>

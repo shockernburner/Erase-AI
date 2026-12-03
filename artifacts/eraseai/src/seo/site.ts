@@ -28,9 +28,9 @@ export const canonicalUrl = (path: string) => (path === "/" ? `${SITE_URL}/` : `
 export const STATIC_PAGES: PageMeta[] = [
   {
     path: "/",
-    title: "EraseAI — AI Firewall & Data Loss Prevention for ChatGPT, Claude and Gemini",
+    title: "EraseAI Firewall: Stop Data Leaks to ChatGPT, Claude, Gemini",
     description:
-      "EraseAI stops names, card numbers, API keys, passwords and private files before they reach ChatGPT, Claude, Gemini and other AI. Free Chrome extension, Android app and API.",
+      "Stops names, card numbers, passwords and API keys before they reach ChatGPT, Claude, Gemini or Replit. Free Chrome extension, Android app and API.",
     keywords: "AI firewall, AI data loss prevention, AI DLP, LLM security, ChatGPT data leak, prompt security, PII redaction",
     updated: "2026-10-07",
     priority: 1.0,
@@ -181,7 +181,7 @@ export const ORGANIZATION_LD = {
     url: "https://vantward.com/",
     sameAs: ["https://www.linkedin.com/company/vantward-solutions-pte-ltd"],
   },
-  email: "director@vantward.com",
+  email: "founder@eraseai.ai",
   address: {
     "@type": "PostalAddress",
     streetAddress: "68 Circular Road #02-01",
@@ -207,7 +207,7 @@ export const SOFTWARE_LD = {
   applicationCategory: "SecurityApplication",
   operatingSystem: "Chrome, Android, Web",
   description:
-    "An AI firewall that checks messages and files before they are sent to ChatGPT, Claude, Gemini and other AI tools, and stops API keys, passwords and personal data.",
+    "An AI firewall that checks messages and files before they are sent to ChatGPT, Claude, Gemini, Replit and other AI tools, and stops API keys, passwords and personal data.",
   url: `${SITE_URL}/`,
   downloadUrl: CHROME_STORE_URL,
   publisher: { "@id": `${SITE_URL}/#organization` },
