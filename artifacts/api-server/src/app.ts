@@ -71,10 +71,19 @@ app.post(
 const webDistDir = process.env.WEB_DIST_DIR;
 if (webDistDir) {
   const root = path.resolve(webDistDir);
-  app.use(express.static(root, { index: false, maxAge: "1h" }));
   // Prerendered pages live at _pages/<path>.html (see artifacts/eraseai/scripts/prerender.mjs);
   // anything else is the single-page app's index.html.
   const pagesDir = path.join(root, "_pages");
+  // A folder address with its own page (/how-it-works-video/ → _pages/how-it-works-video.html)
+  // is answered before express.static, which refuses folder addresses with 403.
+  app.use((req, res, next) => {
+    if ((req.method !== "GET" && req.method !== "HEAD") || req.path === "/" || !req.path.endsWith("/") || req.path.startsWith("/api/")) return next();
+    const page = path.join(pagesDir, `${req.path.replace(/\/+$/, "")}.html`);
+    if (!page.startsWith(pagesDir + path.sep) || !fs.existsSync(page)) return next();
+    res.setHeader("Cache-Control", "no-cache");
+    res.sendFile(page);
+  });
+  app.use(express.static(root, { index: false, maxAge: "1h" }));
   app.get(/^\/(?!api\/).*/, (req, res) => {
     res.setHeader("Cache-Control", "no-cache");
     const page = path.join(pagesDir, `${req.path.replace(/\/$/, "")}.html`);
