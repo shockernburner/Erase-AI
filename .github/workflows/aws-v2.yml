@@ -126,6 +126,7 @@ jobs:
           echo "PROD_ID=$(terraform output -raw prod_account_id)" >> "$GITHUB_ENV"
           echo "PROD_DEPLOY_ROLE=$(terraform output -raw github_deploy_role_arn)" >> "$GITHUB_ENV"
           echo "STATE_BUCKET=$(terraform output -raw workload_state_bucket)" >> "$GITHUB_ENV"
+          echo "#### owner console access: \`$(terraform output -json console_portal | jq -c .)\`" >> "$GITHUB_STEP_SUMMARY"
 
       # ---------------- eraseai-prod ----------------
       - uses: aws-actions/configure-aws-credentials@v4

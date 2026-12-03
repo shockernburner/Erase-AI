@@ -228,3 +228,31 @@ output "prod_account_id" { value = local.prod_id }
 output "github_plan_role_arn" { value = aws_iam_role.plan.arn }
 output "github_deploy_role_arn" { value = aws_iam_role.deploy.arn }
 output "workload_state_bucket" { value = aws_s3_bucket.state.bucket }
+
+# --- Console access for the owner (AWS access portal) ----------------------
+# IAM Identity Center lives in the region Control Tower was first set up in;
+# both candidates are checked and only the one that has it is used.
+
+provider "aws" {
+  alias               = "sydney"
+  region              = "ap-southeast-2"
+  allowed_account_ids = ["635096817158"]
+}
+
+module "console_access_singapore" {
+  source     = "./console-access"
+  account_id = local.prod_id
+}
+
+module "console_access_sydney" {
+  source     = "./console-access"
+  account_id = local.prod_id
+  providers  = { aws = aws.sydney }
+}
+
+output "console_portal" {
+  value = {
+    singapore = { url = module.console_access_singapore.portal_url, assigned = module.console_access_singapore.assigned }
+    sydney    = { url = module.console_access_sydney.portal_url, assigned = module.console_access_sydney.assigned }
+  }
+}
