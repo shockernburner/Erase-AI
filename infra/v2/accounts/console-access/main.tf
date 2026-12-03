@@ -1,7 +1,6 @@
-# Gives the AWSControlTowerAdmins group (Control Tower puts the management
-# account's owner, founder@eraseai.ai, in it) administrator access to
-# eraseai-prod through the AWS access portal. Does nothing in a region
-# without IAM Identity Center.
+# Gives the owner (founder@eraseai.ai) administrator access to eraseai-prod
+# through the AWS access portal. Does nothing until IAM Identity Center is
+# enabled in this region (a one-click console step only the owner can do).
 
 terraform {
   required_providers {
@@ -19,14 +18,29 @@ locals {
   store_id     = local.found ? tolist(data.aws_ssoadmin_instances.this.identity_store_ids)[0] : ""
 }
 
-data "aws_identitystore_groups" "all" {
-  count             = local.found ? 1 : 0
-  identity_store_id = local.store_id
-}
+variable "owner_email" { type = string }
 
 locals {
-  group_ids = local.found ? [for g in data.aws_identitystore_groups.all[0].groups : g.group_id if g.display_name == "AWSControlTowerAdmins"] : []
-  enabled   = length(local.group_ids) == 1
+  enabled = local.found
+}
+
+# The owner's sign-in. First sign-in: open the portal, enter the e-mail and
+# choose "Forgot password" to receive a link (then set up MFA). The owner
+# must not create this user by hand in the console (the name would clash).
+resource "aws_identitystore_user" "owner" {
+  count             = local.enabled ? 1 : 0
+  identity_store_id = local.store_id
+  user_name         = var.owner_email
+  display_name      = "EraseAI owner"
+  name {
+    given_name  = "EraseAI"
+    family_name = "Owner"
+  }
+  emails {
+    value   = var.owner_email
+    primary = true
+  }
+  lifecycle { ignore_changes = [name, display_name] }
 }
 
 resource "aws_ssoadmin_permission_set" "admin" {
@@ -48,8 +62,8 @@ resource "aws_ssoadmin_account_assignment" "admin" {
   count              = local.enabled ? 1 : 0
   instance_arn       = local.instance_arn
   permission_set_arn = aws_ssoadmin_permission_set.admin[0].arn
-  principal_type     = "GROUP"
-  principal_id       = local.group_ids[0]
+  principal_type     = "USER"
+  principal_id       = aws_identitystore_user.owner[0].user_id
   target_type        = "AWS_ACCOUNT"
   target_id          = var.account_id
   depends_on         = [aws_ssoadmin_managed_policy_attachment.admin]

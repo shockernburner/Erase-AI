@@ -240,14 +240,16 @@ provider "aws" {
 }
 
 module "console_access_singapore" {
-  source     = "./console-access"
-  account_id = local.prod_id
+  source      = "./console-access"
+  account_id  = local.prod_id
+  owner_email = "founder@eraseai.ai"
 }
 
 module "console_access_sydney" {
-  source     = "./console-access"
-  account_id = local.prod_id
-  providers  = { aws = aws.sydney }
+  source      = "./console-access"
+  account_id  = local.prod_id
+  owner_email = "founder@eraseai.ai"
+  providers   = { aws = aws.sydney }
 }
 
 output "console_portal" {

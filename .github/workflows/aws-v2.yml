@@ -113,7 +113,7 @@ jobs:
           terraform init -input=false -no-color
           terraform plan -input=false -no-color -out=tfplan | tee plan.txt
           terraform apply -input=false -no-color tfplan
-          { echo "#### org"; echo '```'; grep -E '^Plan:|^No changes' plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "#### org"; echo '```'; grep -E '^Plan:|^No changes' plan.txt || echo 'outputs only'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: eraseai-prod access and enrollment
         working-directory: infra/v2/accounts
@@ -122,7 +122,7 @@ jobs:
           terraform init -input=false -no-color
           terraform plan -input=false -no-color -out=tfplan | tee plan.txt
           terraform apply -input=false -no-color tfplan
-          { echo "#### accounts"; echo '```'; grep -E '^Plan:|^No changes' plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "#### accounts"; echo '```'; grep -E '^Plan:|^No changes' plan.txt || echo 'outputs only'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           echo "PROD_ID=$(terraform output -raw prod_account_id)" >> "$GITHUB_ENV"
           echo "PROD_DEPLOY_ROLE=$(terraform output -raw github_deploy_role_arn)" >> "$GITHUB_ENV"
           echo "STATE_BUCKET=$(terraform output -raw workload_state_bucket)" >> "$GITHUB_ENV"
@@ -146,7 +146,7 @@ jobs:
               terraform init -input=false -no-color -reconfigure -backend-config="bucket=$STATE_BUCKET" >/dev/null &&
               terraform plan -input=false -no-color -out=tfplan | tee plan.txt &&
               terraform apply -input=false -no-color tfplan &&
-              { echo "#### $1"; echo '```'; grep -E '^Plan:|^No changes' plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" )
+              { echo "#### $1"; echo '```'; grep -E '^Plan:|^No changes' plan.txt || echo 'outputs only'; echo '```'; } >> "$GITHUB_STEP_SUMMARY" )
           }
           tf() { tf_once "$1" || { echo "::warning::$1 apply failed; retrying once in 90 s"; sleep 90; tf_once "$1"; }; }
           tfout() { ( cd "$GITHUB_WORKSPACE/infra/v2/workload/$1" && terraform output -raw "$2" ); }
